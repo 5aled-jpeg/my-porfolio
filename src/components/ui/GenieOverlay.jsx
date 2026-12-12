@@ -224,61 +224,6 @@ function drawSafariApp(ctx, w, h) {
   });
 }
 
-function drawNotesApp(ctx, w, h) {
-  // Sidebar
-  const sbW = 120;
-  ctx.fillStyle = "#222226";
-  ctx.fillRect(0, 38, sbW, h - 38);
-  ctx.fillStyle = "rgba(255,255,255,0.08)";
-  ctx.fillRect(sbW, 38, 1, h - 38);
-
-  ctx.fillStyle = "rgba(255,255,255,0.75)";
-  ctx.font = "11px -apple-system, sans-serif";
-  ctx.fillText("📁 All iCloud", 14, 64);
-  ctx.fillText("📝 Notes", 14, 88);
-  ctx.fillText("💡 Ideas", 14, 112);
-
-  // Note list
-  const listW = 150;
-  const listX = sbW + 1;
-  ctx.fillStyle = "#1a1a1d";
-  ctx.fillRect(listX, 38, listW, h - 38);
-  ctx.fillStyle = "rgba(255,255,255,0.08)";
-  ctx.fillRect(listX + listW, 38, 1, h - 38);
-
-  ctx.fillStyle = "rgba(255,255,255,0.12)";
-  ctx.beginPath();
-  ctx.roundRect(listX + 6, 44, listW - 12, 48, [6, 6, 6, 6]);
-  ctx.fill();
-
-  ctx.fillStyle = "#ffffff";
-  ctx.font = "600 11px -apple-system, sans-serif";
-  ctx.fillText("Portfolio Roadmap", listX + 14, 62);
-  ctx.fillStyle = "rgba(255,255,255,0.45)";
-  ctx.font = "10px -apple-system, sans-serif";
-  ctx.fillText("12:15 AM  Genie Effect active", listX + 14, 78);
-
-  // Editor
-  const edX = listX + listW + 1;
-  const edW = w - edX;
-  ctx.fillStyle = "#1e1e24";
-  ctx.fillRect(edX, 38, edW, h - 38);
-
-  ctx.fillStyle = "#ffffff";
-  ctx.font = "600 16px -apple-system, sans-serif";
-  ctx.fillText("Portfolio Roadmap", edX + 24, 70);
-  ctx.fillStyle = "rgba(255,255,255,0.4)";
-  ctx.font = "10px -apple-system, sans-serif";
-  ctx.fillText("October 24, 2026 at 12:15 AM", edX + 24, 88);
-
-  ctx.fillStyle = "rgba(255,255,255,0.85)";
-  ctx.font = "11px -apple-system, sans-serif";
-  ctx.fillText("• Authentic Apple macOS scanline genie effect", edX + 24, 120);
-  ctx.fillText("• Magnified Apple liquid glass dock with cosine curve", edX + 24, 140);
-  ctx.fillText("• Zero-delay window launching and smooth transitions", edX + 24, 160);
-  ctx.fillText("• Real interactive Calculator & Terminal integration", edX + 24, 180);
-}
-
 function drawMusicApp(ctx, w, h) {
   // Sidebar
   const sbW = 130;
@@ -805,8 +750,6 @@ export function createWindowTexture(appId, title, width = 640, height = 480) {
     drawTerminalApp(ctx, width, height);
   } else if (id.includes("safari")) {
     drawSafariApp(ctx, width, height);
-  } else if (id.includes("note") || id.includes("blog")) {
-    drawNotesApp(ctx, width, height);
   } else if (id.includes("music") || id.includes("spot")) {
     drawMusicApp(ctx, width, height);
   } else if (id.includes("photo") || id.includes("gall")) {

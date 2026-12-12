@@ -9,7 +9,6 @@ import { Safari } from "../app/Safari";
 import Maps from "../app/Maps";
 import Phone from "../app/Phone";
 import Contacts from "../app/Contacts";
-import Blogs from "../app/Blogs/BlogsSection.jsx";
 import MacGallery from "../app/Gallary";
 import Spotify from "../app/Spotify";
 import CalendarApp from "../app/Calendar";
@@ -29,7 +28,6 @@ const CRITICAL_IMAGES = [
   "https://s3-new.macosicons.com/macosicons/parse/low_res_Maps_macOS_Golden_Gate_jOxvDFgSHw-b6ceac8cd4.png",
   "https://s3-new.macosicons.com/macosicons/parse/low_res_Phone_macOS_Golden_Gate_NWKA493TFf-bffc4d8efc.png",
   "https://s3-new.macosicons.com/macosicons/parse/low_res_Contacts_macOS_Golden_Gate_oKWnz3UDu6-20ba74faaf.png",
-  "https://cdn.21st.dev/assets/mirror/cb/cbfa4e5db383bbb86683edc2f7d309e9fd7000d07833f6449837be51b77558fa.png",
   "https://cdn.21st.dev/assets/mirror/45/45c61147b702b2765802969df55878aa5f69e27abe656174339dc661d0f9a31d.png",
   "https://cdn.21st.dev/assets/mirror/03/035600d3c05ccbfc974888a3319fa721dac7321dd18734a5d0405af1fd259c41.png",
   "https://cdn.21st.dev/assets/mirror/e1/e1e93987488d4a904f4b7273213d36319c73d81ca9680b440c144f69af5a7f9a.png",
@@ -44,7 +42,6 @@ const BOOT_APPS = [
   { id: "maps", name: "Maps", comp: <Maps />, width: 840, height: 580, hasTitleBar: false },
   { id: "phone", name: "Phone", comp: <Phone />, width: 720, height: 520, hasTitleBar: false },
   { id: "contacts", name: "Contacts", comp: <Contacts />, width: 720, height: 520, hasTitleBar: false },
-  { id: "notes", name: "Notes", comp: <Blogs />, width: 840, height: 580, hasTitleBar: false },
   { id: "photos", name: "Photos", comp: <MacGallery />, width: 840, height: 580, hasTitleBar: false },
   { id: "music", name: "Music", comp: <Spotify />, width: 840, height: 580, hasTitleBar: false },
   { id: "calendar", name: "Calendar", comp: <CalendarApp />, width: 840, height: 580, hasTitleBar: false },

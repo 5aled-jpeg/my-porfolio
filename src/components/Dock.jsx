@@ -6,7 +6,6 @@ import { Safari } from "../app/Safari";
 import Spotify from "../app/Spotify";
 import Settings from "../app/Settings";
 import MacGallery from "../app/Gallary";
-import Blogs from "../app/Blogs/BlogsSection.jsx";
 import Finder from "../app/Finder";
 import Trash from "../app/Trash";
 import CalendarApp from "../app/Calendar";
@@ -31,8 +30,6 @@ const renderAppComponent = (appId) => {
       return <Phone />;
     case "Contacts":
       return <Contacts />;
-    case "Notes":
-      return <Blogs />;
     case "Photos":
       return <MacGallery />;
     case "Music":
@@ -117,12 +114,6 @@ export default function Dock() {
       name: 'Contacts', 
       windowAppId: 'Contacts',
       icon: 'https://s3-new.macosicons.com/macosicons/parse/low_res_Contacts_macOS_Golden_Gate_oKWnz3UDu6-20ba74faaf.png' 
-    },
-    { 
-      id: 'notes', 
-      name: 'Notes', 
-      windowAppId: 'Notes',
-      icon: 'https://cdn.21st.dev/assets/mirror/cb/cbfa4e5db383bbb86683edc2f7d309e9fd7000d07833f6449837be51b77558fa.png' 
     },
     { 
       id: 'photos', 

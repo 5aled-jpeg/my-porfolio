@@ -7,7 +7,6 @@ import { Safari } from "./Safari";
 import Spotify from "./Spotify";
 import Settings from "./Settings";
 import MacGallery from "./Gallary";
-import Blogs from "./Blogs/BlogsSection.jsx";
 import {
   Clock,
   Users,
@@ -183,16 +182,6 @@ export default function Finder({ initialPath = "/icloud", windowId, maximized, i
       comp: <MacGallery />,
       date: "2026-06-15T10:00:00Z",
       size: 34500000
-    },
-    {
-      id: "app_notes",
-      appId: "Notes",
-      name: "Notes.app",
-      type: "app",
-      icon: "https://s3-new.macosicons.com/macosicons/parse/Notes__MacOS_Tahoe__Tn8SuaHtAM_lowResPng-632fb908b1.png",
-      comp: <Blogs />,
-      date: "2026-06-15T10:00:00Z",
-      size: 12400000
     },
     {
       id: "app_store",

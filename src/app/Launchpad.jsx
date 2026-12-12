@@ -5,7 +5,6 @@ import { Safari } from "./Safari";
 import Spotify from "./Spotify";
 import Settings from "./Settings";
 import MacGallery from "./Gallary";
-import Blogs from "./Blogs/BlogsSection.jsx";
 import Finder from "./Finder";
 import Trash from "./Trash";
 import FaceTime from "./FaceTime";
@@ -159,12 +158,6 @@ export default function Launchpad({ windowId }) {
       comp: <ContactsApp />,
     },
     {
-      appId: "Notes",
-      label: "Notes",
-      icon: "https://s3-new.macosicons.com/macosicons/parse/Notes__MacOS_Tahoe__Tn8SuaHtAM_lowResPng-632fb908b1.png",
-      comp: <Blogs />,
-    },
-    {
       appId: "Reminders",
       label: "Reminders",
       icon: "https://s3-new.macosicons.com/macosicons/parse/low_res_Reminders_macOS_Golden_Gate_EVBkfKEpyn-b296bae148.png",
@@ -242,14 +235,14 @@ export default function Launchpad({ windowId }) {
       title: "Suggestions",
       actionLabel: "Show More",
       actionLabelActive: "Show Less",
-      apps: getAppsByList(["Safari", "Music", "Notes", "Photos", "Calendar"]),
+      apps: getAppsByList(["Safari", "Music", "Photos", "Calendar"]),
     },
     {
       id: "productivity",
       title: "Productivity",
       actionLabel: "Show All",
       actionLabelActive: "Collapse",
-      apps: getAppsByList(["Notes", "Reminders", "Calendar", "Pages", "Numbers", "Keynote"]),
+      apps: getAppsByList(["Reminders", "Calendar", "Pages", "Numbers", "Keynote"]),
     },
     {
       id: "creativity",
