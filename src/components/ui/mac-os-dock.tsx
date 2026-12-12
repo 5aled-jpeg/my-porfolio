@@ -33,60 +33,79 @@ const MacOSDock: React.FC<MacOSDockProps> = ({
   const animationFrameRef = useRef<number | undefined>(undefined);
   const lastMouseMoveTime = useRef<number>(0);
 
-  // Responsive size calculations based on viewport
+  // Responsive size calculations based on viewport (handles desktop, landscape phone, and portrait phone)
   const getResponsiveConfig = useCallback(() => {
     if (typeof window === 'undefined') {
       return { baseIconSize: 64, maxScale: 1.6, effectWidth: 240 };
     }
 
-    // Base calculations on smaller dimension for better mobile experience
-    const smallerDimension = Math.min(window.innerWidth, window.innerHeight);
-    
-    // Scale icon size based on screen size
-    if (smallerDimension < 480) {
-      // Mobile phones
+    const w = window.innerWidth;
+    const h = window.innerHeight;
+    const smallerDimension = Math.min(w, h);
+    const count = Math.max(1, apps.length);
+
+    // Ensure all dock icons always fit cleanly within viewport width with margin
+    const maxIconByWidth = Math.floor((w - 36) / (count * 1.12));
+
+    if (w < 640 && h > w) {
+      // Portrait phone
+      const size = Math.max(18, Math.min(34, maxIconByWidth));
       return {
-        baseIconSize: Math.max(40, smallerDimension * 0.08),
-        maxScale: 1.4,
+        baseIconSize: size,
+        maxScale: 1.25,
+        effectWidth: w * 0.35
+      };
+    } else if (smallerDimension < 480) {
+      // Landscape phone
+      const size = Math.max(24, Math.min(36, smallerDimension * 0.085, maxIconByWidth));
+      return {
+        baseIconSize: size,
+        maxScale: 1.35,
         effectWidth: smallerDimension * 0.4
       };
     } else if (smallerDimension < 768) {
-      // Tablets
+      // Tablets / compact viewports
+      const size = Math.max(36, Math.min(50, smallerDimension * 0.068, maxIconByWidth));
       return {
-        baseIconSize: Math.max(48, smallerDimension * 0.07),
-        maxScale: 1.5,
+        baseIconSize: size,
+        maxScale: 1.45,
         effectWidth: smallerDimension * 0.35
       };
     } else if (smallerDimension < 1024) {
       // Small laptops
+      const size = Math.max(48, Math.min(58, smallerDimension * 0.06, maxIconByWidth));
       return {
-        baseIconSize: Math.max(56, smallerDimension * 0.06),
+        baseIconSize: size,
         maxScale: 1.6,
         effectWidth: smallerDimension * 0.3
       };
     } else {
       // Desktop and large screens
       return {
-        baseIconSize: Math.max(64, Math.min(76, smallerDimension * 0.05)),
+        baseIconSize: Math.max(60, Math.min(76, smallerDimension * 0.05, maxIconByWidth)),
         maxScale: 1.7,
         effectWidth: 280
       };
     }
-  }, []);
+  }, [apps.length]);
 
   const [config, setConfig] = useState(getResponsiveConfig);
   const { baseIconSize, maxScale, effectWidth } = config;
   const minScale = 1.0;
   const baseSpacing = Math.max(4, baseIconSize * 0.08);
 
-  // Update config on window resize
+  // Update config on window resize & phone orientation change
   useEffect(() => {
     const handleResize = () => {
       setConfig(getResponsiveConfig());
     };
 
     window.addEventListener('resize', handleResize);
-    return () => window.removeEventListener('resize', handleResize);
+    window.addEventListener('orientationchange', handleResize);
+    return () => {
+      window.removeEventListener('resize', handleResize);
+      window.removeEventListener('orientationchange', handleResize);
+    };
   }, [getResponsiveConfig]);
 
   // Authentic macOS cosine-based magnification algorithm

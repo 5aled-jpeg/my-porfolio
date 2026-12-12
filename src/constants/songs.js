@@ -1,24 +1,79 @@
-import weCantBeFriends from "../assets/Ariana Grande - we can't be friends (wait for your love).mp3";
-import blue from "../assets/Billie Eilish - BLUE.mp3";
-import howLong from "../assets/Charlie Puth - How Long.mp3";
-import chemtrails from "../assets/Chemtrails Over The Country Club.mp3";
-import loveAgain from "../assets/Dua Lipa - Love Again.mp3";
-import haareya from "../assets/Haareya Meri Pyaari Bindu 128 Kbps.mp3";
-import loveYourself from "../assets/Justin Bieber - Love Yourself.mp3";
-import billieJean from "../assets/Michael Jackson - Billie Jean.mp3";
-import isThereSomeoneElse from "../assets/The Weeknd - Is There Someone Else.mp3";
-
 export const songs = [
-  { title: "Nasheya Gungale", artist: "Nasheya Gungale", src: "https://pagalworld.is/wp-content/uploads/2026/05/Nasheya%20Gungale%20-%20Nasheya%20Gungale%20(128%20kbps).mp3", img: "https://pagalworld.is/wp-content/uploads/2026/05/Nasheya-Gungale-Kannada-2026-20260514123923-500x500.jpg" },
-  { title: "Wanna Be Yours", artist: "Arctic Monkeys", src: "https://pagallworlds.com/wp-content/uploads/2023/06/I-Wanna-Be-Yours-Slowed-Reverb.mp3", img: "https://cdn-images.dzcdn.net/images/cover/64e54e307bd5e2bdb27ffeb662fd910d/1900x1900-000000-80-0-0.jpg" },
-  { title: "False God", artist: "Taylor Swift", src: "https://pagalworld4u.com/wp-content/uploads/2026/02/False God - Lover (128 kbps).mp3", img: "https://www.pagalworld4u.com/wp-content/uploads/2026/02/Lover-English-2019-20250731010741-500x500.jpg" },
-  { title: "we can't be friends (wait for your love)", artist: "Ariana Grande", src: weCantBeFriends, img: "https://is1-ssl.mzstatic.com/image/thumb/Music112/v4/2e/88/88/2e8888ad-a0cf-eece-70a7-1ff81377a3ab/24UMGIM00198.rgb.jpg/500x500bb.jpg" },
-  { title: "BLUE", artist: "Billie Eilish", src: blue, img: "https://is1-ssl.mzstatic.com/image/thumb/Music211/v4/92/9f/69/929f69f1-9977-3a44-d674-11f70c852d1b/24UMGIM36186.rgb.jpg/500x500bb.jpg" },
-  { title: "How Long", artist: "Charlie Puth", src: howLong, img: "https://is1-ssl.mzstatic.com/image/thumb/Music125/v4/a8/e2/1b/a8e21b3b-9c8d-2974-2318-6bcd4c9d2370/075679884336.jpg/500x500bb.jpg" },
-  { title: "Chemtrails Over The Country Club", artist: "Lana Del Rey", src: chemtrails, img: "https://is1-ssl.mzstatic.com/image/thumb/Music211/v4/99/20/18/992018eb-25c1-5b88-733a-b2444eb20810/24UMGIM34897.rgb.jpg/500x500bb.jpg" },
-  { title: "Love Again", artist: "Dua Lipa", src: loveAgain, img: "https://is1-ssl.mzstatic.com/image/thumb/Music115/v4/9e/26/86/9e268670-6f4c-c2f3-794a-7a3775c81749/190296421112.jpg/500x500bb.jpg" },
-  { title: "Haareya", artist: "Arijit Singh", src: haareya, img: "https://is1-ssl.mzstatic.com/image/thumb/Music115/v4/ad/e9/99/ade999c7-ba3e-433a-baf2-9c4cf60ee9d8/849486085824_cover.jpg/500x500bb.jpg" },
-  { title: "Love Yourself", artist: "Justin Bieber", src: loveYourself, img: "https://is1-ssl.mzstatic.com/image/thumb/Music126/v4/81/a4/dc/81a4dc50-8d7e-6ae5-71d3-f83393348248/15UMGIM59807.rgb.jpg/500x500bb.jpg" },
-  { title: "Billie Jean", artist: "Michael Jackson", src: billieJean, img: "https://is1-ssl.mzstatic.com/image/thumb/Music115/v4/32/4f/fd/324ffda2-9e51-8f6a-0c2d-c6fd2b41ac55/074643811224.jpg/500x500bb.jpg" },
-  { title: "Is There Someone Else", artist: "The Weeknd", src: isThereSomeoneElse, img: "https://is1-ssl.mzstatic.com/image/thumb/Music116/v4/92/14/e3/9214e352-3322-3708-4903-cf5059c4985f/21UM1IM58861.rgb.jpg/500x500bb.jpg" }
+  {
+    title: "Ivy",
+    artist: "Frank Ocean",
+    src: "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/16/73/d7/1673d707-48e2-01fc-95de-1167d0e56b0a/mzaf_16050809593139320086.plus.aac.p.m4a",
+    img: "https://is1-ssl.mzstatic.com/image/thumb/Music115/v4/bb/45/68/bb4568f3-68cd-619d-fbcb-4e179916545d/BlondCover-Final.jpg/600x600bb.jpg",
+    spotifyUrl: "https://open.spotify.com/track/2ZWlPOoWh0626oTaHrnl2a",
+  },
+  {
+    title: "Come and Get Your Love",
+    artist: "Redbone",
+    src: "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/97/ad/d6/97add60f-11c1-b4ba-bf80-0bf91d081cc5/mzaf_5554682491106040961.plus.aac.p.m4a",
+    img: "https://is1-ssl.mzstatic.com/image/thumb/Music125/v4/30/3c/aa/303caaab-ca00-00d5-38bc-566538727080/886446685496.jpg/600x600bb.jpg",
+    spotifyUrl: "https://open.spotify.com/track/7GVUmCP00eSsqc4tzj1sDD",
+  },
+  {
+    title: "Bohemian Rhapsody",
+    artist: "Queen",
+    src: "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/4b/83/09/4b8309c3-e3b2-10bd-ea80-ec017d832503/mzaf_9752264660400108875.plus.aac.p.m4a",
+    img: "https://is1-ssl.mzstatic.com/image/thumb/Music211/v4/8b/0a/ea/8b0aea60-6f4a-195b-5958-cdf459c2333b/602527644271.jpg/600x600bb.jpg",
+    spotifyUrl: "https://open.spotify.com/track/2JiDi0qAXsPwhPqA2qaKGt",
+  },
+  {
+    title: "Pumped Up Kicks",
+    artist: "Foster The People",
+    src: "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/06/5b/df/065bdfe1-4d16-53c9-f24d-f1ad16983f92/mzaf_15283020811004936626.plus.aac.p.m4a",
+    img: "https://is1-ssl.mzstatic.com/image/thumb/Music115/v4/ba/07/5b/ba075b3c-f0c4-b519-59f3-7ae74d43246b/dj.lajxsvkg.jpg/600x600bb.jpg",
+    spotifyUrl: "https://open.spotify.com/track/7w87IxuO7BDcJ3YUqCyMTT",
+  },
+  {
+    title: "Virtual Insanity",
+    artist: "Jamiroquai",
+    src: "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/a8/58/5b/a8585bea-7f04-e578-238c-52c624ff2016/mzaf_16234383398476303300.plus.aac.p.m4a",
+    img: "https://is1-ssl.mzstatic.com/image/thumb/Music125/v4/fb/e4/2f/fbe42f65-30a2-9b98-62e8-08a74eb5f5ee/886444402262.jpg/600x600bb.jpg",
+    spotifyUrl: "https://open.spotify.com/track/4UQDZlZhGUDoYMohwrY28v",
+  },
+  {
+    title: "Nights",
+    artist: "Frank Ocean",
+    src: "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/a6/8c/70/a68c700b-0c96-2eff-79a7-b4c3607a4a0f/mzaf_6282991914472119670.plus.aac.p.m4a",
+    img: "https://is1-ssl.mzstatic.com/image/thumb/Music115/v4/bb/45/68/bb4568f3-68cd-619d-fbcb-4e179916545d/BlondCover-Final.jpg/600x600bb.jpg",
+    spotifyUrl: "https://open.spotify.com/track/7eqoqGkKwgOaWNNHx90uEZ",
+  },
+  {
+    title: "Time",
+    artist: "Pink Floyd",
+    src: "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/a2/73/36/a27336b7-07c8-207a-74fd-9926910f9903/mzaf_10065953245083721782.plus.aac.p.m4a",
+    img: "https://is1-ssl.mzstatic.com/image/thumb/Music221/v4/3e/76/b0/3e76b0e3-762b-2286-a019-8afb19cee541/886445635829.jpg/600x600bb.jpg",
+    spotifyUrl: "https://open.spotify.com/track/3TO7bbrUKrOSPGRTB5MeCz",
+  },
+  {
+    title: "Should I Stay or Should I Go",
+    artist: "The Clash",
+    src: "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/d9/ed/be/d9edbe75-894d-77b3-0252-a459e2e63ff4/mzaf_10519772630003728626.plus.aac.p.m4a",
+    img: "https://is1-ssl.mzstatic.com/image/thumb/Music124/v4/15/a7/a4/15a7a407-babb-f37b-592b-2328f8b40319/TheClash_CombatRock_G010002823016L_F_001_72dpiRGB.jpeg/600x600bb.jpg",
+    spotifyUrl: "https://open.spotify.com/track/39shmbIHICJ2Wxnk1fPSdz",
+  },
+  {
+    title: "Have a Cigar",
+    artist: "Pink Floyd",
+    src: "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/1d/83/78/1d837818-ce05-2fc9-76be-3b9050e61d5d/mzaf_10807137204805942680.plus.aac.p.m4a",
+    img: "https://is1-ssl.mzstatic.com/image/thumb/Music211/v4/aa/e0/ab/aae0ab6a-d906-a189-81bf-70b56aa43f7a/886445635843.jpg/600x600bb.jpg",
+    spotifyUrl: "https://open.spotify.com/track/3CmHvyZQQAGkKkTjTBFWN6",
+  },
+  {
+    title: "Pass The Dutchie",
+    artist: "Musical Youth",
+    src: "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/d7/ff/7f/d7ff7fc7-bd6f-24a9-d30c-e8469661f458/mzaf_3931556482889605021.plus.aac.p.m4a",
+    img: "https://is1-ssl.mzstatic.com/image/thumb/Music122/v4/4b/72/2d/4b722d3e-6ed9-0a66-2396-a71165377a85/22UM1IM01395.rgb.jpg/600x600bb.jpg",
+    spotifyUrl: "https://open.spotify.com/track/1BkY0N8ChFk2mdLbAUu8ZK",
+  },
+  {
+    title: "Bésame Mamá",
+    artist: "Poncho Sanchez, Mongo Santamaria",
+    src: "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/91/58/12/915812e8-e5aa-2195-5707-4d9232e4ae92/mzaf_12087389316253773185.plus.aac.p.m4a",
+    img: "https://is1-ssl.mzstatic.com/image/thumb/Music115/v4/55/14/1e/55141e73-ca2e-78bd-8450-94d5dd4be5ae/00013431472629.rgb.jpg/600x600bb.jpg",
+    spotifyUrl: "https://open.spotify.com/track/0LBCU02XM6DlOT41Ms37Za",
+  },
 ];

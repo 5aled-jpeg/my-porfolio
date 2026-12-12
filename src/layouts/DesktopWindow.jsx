@@ -10,21 +10,13 @@ import Finder from "../app/Finder";
 import TextEdit from "../app/TextEdit";
 import PDFViewer from "../app/PDFViewer";
 import CalendarWidget from "../components/widgets/CalendarWidget";
-import WeatherWidget from "../components/widgets/WeatherWidget";
 import PhotoWidget from "../components/widgets/PhotoWidget";
 import ClockWidget from "../components/widgets/ClockWidget";
-import GlassClockWidget from "../components/widgets/GlassClockWidget";
-import GlassCalendarWidget from "../components/widgets/GlassCalendarWidget";
-import GlassWeatherWidget from "../components/widgets/GlassWeatherWidget";
-import GlassWorldClockWidget from "../components/widgets/GlassWorldClockWidget";
 import GlassRemindersWidget from "../components/widgets/GlassRemindersWidget";
-import GlassMiniCalendarWidget from "../components/widgets/GlassMiniCalendarWidget";
-import GlassSFWeatherWidget from "../components/widgets/GlassSFWeatherWidget";
 import GlassDayWidget from "../components/widgets/GlassDayWidget";
-import GlassSmallWorldClockWidget from "../components/widgets/GlassSmallWorldClockWidget";
-import GlassWideRemindersWidget from "../components/widgets/GlassWideRemindersWidget";
 import GlassMusicPlayerWidget from "../components/widgets/GlassMusicPlayerWidget";
 import GlassGitHubContributionsWidget from "../components/widgets/GlassGitHubContributionsWidget";
+import GlassProjectsFolderWidget from "../components/widgets/GlassProjectsFolderWidget";
 import { FiX } from "react-icons/fi";
 
 export default function Desktop({ setStage, isLocked = false }) {
@@ -32,7 +24,10 @@ export default function Desktop({ setStage, isLocked = false }) {
   const openApp = useAppStore((s) => s.openApp);
   const isDarkMode = useAppStore((s) => s.isDarkMode);
   const [wallpaper, setWallpaper] = useState(() => {
-    return localStorage.getItem("desktop_wallpaper") || "/Wallpaper/FGrad_Feb21_Mac.png";
+    if (!localStorage.getItem("desktop_wallpaper_preset_v6")) {
+      return "/Wallpaper/midnight-waves.jpg";
+    }
+    return localStorage.getItem("desktop_wallpaper") || "/Wallpaper/midnight-waves.jpg";
   });
   const [contextMenu, setContextMenu] = useState(null);
   const [desktopFolders, setDesktopFolders] = useState(() => {
@@ -74,60 +69,191 @@ export default function Desktop({ setStage, isLocked = false }) {
 
   const [widgets, setWidgets] = useState(() => {
     try {
-      const hasPreset = localStorage.getItem("os_has_preset_widgets_v5");
-      const saved = JSON.parse(localStorage.getItem("os_desktop_widgets") || "[]");
+      const removedTypes = new Set([
+        "weather",
+        "glass_clock",
+        "glass_calendar",
+        "glass_weather",
+        "glass_world_clock",
+        "glass_small_world_clock",
+        "glass_wide_reminders",
+        "glass_mini_calendar",
+        "glass_sf_weather",
+      ]);
+      const hasPreset = localStorage.getItem("os_has_preset_widgets_v6");
+      const rawSaved = JSON.parse(localStorage.getItem("os_desktop_widgets") || "[]");
+      const saved = Array.isArray(rawSaved)
+        ? rawSaved.filter((item) => !removedTypes.has(item.type))
+        : [];
       if (!hasPreset) {
-        const w = typeof window !== "undefined" ? window.innerWidth : 1024;
-        const offsetX = w > 1024 ? Math.round((w - 1024) * 0.7) : 0;
+        const w = typeof window !== "undefined" ? window.innerWidth : 1440;
+        const h = typeof window !== "undefined" ? window.innerHeight : 900;
+        const rightColX = Math.max(w - 356, 700);
+        const ghX = Math.max(150, Math.round(rightColX - 590 - 44));
+        const projectsX = Math.round(ghX + (590 - 295) / 2);
+        const projectsY = Math.min(285, Math.max(255, Math.round(h * 0.34)));
 
         const presetWidgets = [
           {
             id: "preset_github_contributions",
             type: "glass_github_contributions",
-            x: 400 + offsetX,
-            y: 35,
+            x: ghX,
+            y: 38,
           },
           {
             id: "preset_music_player",
             type: "glass_music_player",
-            x: 805 + offsetX,
-            y: 35,
+            x: rightColX,
+            y: 38,
           },
           {
-            id: "preset_glass_clock",
-            type: "glass_clock",
-            x: 418 + offsetX,
-            y: 188,
+            id: "preset_projects_folder",
+            type: "glass_projects_folder",
+            x: projectsX,
+            y: projectsY,
           },
           {
             id: "preset_photo",
             type: "photo",
-            x: 562 + offsetX,
-            y: 188,
-          },
-          {
-            id: "preset_glass_weather",
-            type: "glass_weather",
-            x: 678 + offsetX,
-            y: 315,
-          },
-          {
-            id: "preset_calendar",
-            type: "calendar",
-            x: 907 + offsetX,
-            y: 312,
+            x: rightColX + 16,
+            y: 472,
           },
         ];
         localStorage.setItem("os_desktop_widgets", JSON.stringify(presetWidgets));
-        localStorage.setItem("os_has_preset_widgets_v5", "true");
+        localStorage.setItem("os_has_preset_widgets_v6", "true");
         return presetWidgets;
       }
-      return saved;
+      let nextWidgets = saved;
+      let dirty = Array.isArray(rawSaved) && saved.length !== rawSaved.length;
+      if (!nextWidgets.some((item) => item.type === "glass_projects_folder")) {
+        nextWidgets = [
+          ...nextWidgets,
+          {
+            id: "preset_projects_folder",
+            type: "glass_projects_folder",
+            x: 40,
+            y: 205,
+          },
+        ];
+        dirty = true;
+      }
+      if (dirty) {
+        localStorage.setItem("os_desktop_widgets", JSON.stringify(nextWidgets));
+      }
+      return nextWidgets;
     } catch {
       return [];
     }
   });
   const [showWidgetGallery, setShowWidgetGallery] = useState(false);
+
+  // Track live viewport size & orientation so desktop conforms cleanly to phone portrait/landscape angles
+  const [viewport, setViewport] = useState(() => ({
+    w: typeof window !== "undefined" ? window.innerWidth : 1440,
+    h: typeof window !== "undefined" ? window.innerHeight : 900,
+  }));
+
+  useEffect(() => {
+    const updateViewport = () => {
+      setViewport({ w: window.innerWidth, h: window.innerHeight });
+    };
+    window.addEventListener("resize", updateViewport);
+    window.addEventListener("orientationchange", updateViewport);
+    return () => {
+      window.removeEventListener("resize", updateViewport);
+      window.removeEventListener("orientationchange", updateViewport);
+    };
+  }, []);
+
+  // Compute adaptive widget positions & scale for desktop, landscape phone, and portrait phone
+  const responsiveLayout = useMemo(() => {
+    const { w, h } = viewport;
+    const isDesktop = w >= 1180 && h >= 720;
+    const isPortraitPhone = w < 700 && h > w;
+
+    if (isDesktop) {
+      return { mode: "desktop", isCompact: false, folderPos: null, folderScale: 1, byType: {} };
+    }
+
+    if (isPortraitPhone) {
+      const pad = 12;
+      const availW = Math.max(260, w - pad * 2);
+      const topY = 36;
+      const dockReserve = 56;
+
+      // Row 1: GitHub Contributions full width at top
+      const ghScale = Math.min(availW / 590, 0.72);
+      const ghW = 590 * ghScale;
+      const ghH = 225 * ghScale;
+      const ghX = Math.round((w - ghW) / 2);
+
+      // Row 2: Projects Lookbook (left) + Vinyl Music Player (right)
+      const row2Y = Math.round(topY + ghH + 12);
+      const remH = Math.max(220, h - dockReserve - row2Y);
+      const row2Scale = Math.min((availW - 10) / (295 + 320), (remH * 0.56) / 412, 0.65);
+      const projH = 365 * row2Scale;
+      const musicW = 320 * row2Scale;
+      const musicH = 412 * row2Scale;
+
+      // Row 3: Photos Widget below Projects
+      const row3Y = Math.round(row2Y + projH + 10);
+      const remRow3H = Math.max(100, h - dockReserve - row3Y - 6);
+      const photoScale = Math.min(remRow3H / 255, (availW * 0.54) / 255, 0.72);
+
+      return {
+        mode: "portrait",
+        isCompact: true,
+        folderPos: {
+          x: Math.max(pad, Math.round(w - pad - 76)),
+          y: Math.min(h - dockReserve - 74, Math.round(row2Y + musicH + 14)),
+        },
+        folderScale: 0.78,
+        byType: {
+          glass_github_contributions: { x: ghX, y: topY, scale: ghScale },
+          glass_projects_folder: { x: pad, y: row2Y, scale: row2Scale },
+          glass_music_player: { x: Math.round(w - pad - musicW), y: row2Y, scale: row2Scale },
+          photo: { x: pad + 4, y: row3Y, scale: photoScale },
+        },
+      };
+    }
+
+    // Landscape phone / tablet / compact desktop — preserve the exact 4-widget desktop composition scaled cleanly
+    const topBarH = 28;
+    const dockReserve = h < 500 ? 54 : 74;
+    const usableH = Math.max(200, h - topBarH - dockReserve - 10);
+    const scale = Math.min((w - 24) / 1320, usableH / 730, 0.92);
+
+    const sidePad = Math.max(12, Math.round(w * 0.02));
+    const folderSpace = Math.round(74 * Math.max(0.68, Math.min(1, scale * 1.4)));
+    const musicW = 320 * scale;
+    const musicH = 412 * scale;
+    const ghW = 590 * scale;
+    const ghH = 225 * scale;
+    const projW = 295 * scale;
+
+    const rightColX = Math.round(w - musicW - sidePad);
+    const midLeft = sidePad + folderSpace;
+    const midRight = rightColX - Math.max(12, Math.round(20 * scale));
+    const ghX = Math.max(midLeft, Math.round(midLeft + (midRight - midLeft - ghW) / 2));
+    const projX = Math.round(ghX + (ghW - projW) / 2);
+
+    const topY = topBarH + Math.max(4, Math.round(8 * scale));
+    const projY = Math.round(topY + ghH + Math.max(8, 16 * scale));
+    const photoY = Math.round(topY + musicH + Math.max(8, 16 * scale));
+
+    return {
+      mode: "landscape",
+      isCompact: true,
+      folderPos: { x: sidePad, y: topY + 6 },
+      folderScale: Math.max(0.68, Math.min(1, scale * 1.4)),
+      byType: {
+        glass_github_contributions: { x: ghX, y: topY, scale },
+        glass_music_player: { x: rightColX, y: topY, scale },
+        glass_projects_folder: { x: projX, y: projY, scale },
+        photo: { x: Math.round(rightColX + 16 * scale), y: photoY, scale },
+      },
+    };
+  }, [viewport]);
 
   // Memoize allDesktopItems to avoid unnecessary re-renders
   const allDesktopItems = useMemo(() => [
@@ -462,7 +588,7 @@ export default function Desktop({ setStage, isLocked = false }) {
   };
 
   const handleRemoveWidget = (id) => {
-    const updated = widgets.filter(w => w.id !== id);
+    const updated = widgets.filter(w => w.id !== id || w.type === 'glass_projects_folder');
     setWidgets(updated);
     localStorage.setItem("os_desktop_widgets", JSON.stringify(updated));
   };
@@ -592,15 +718,26 @@ export default function Desktop({ setStage, isLocked = false }) {
 
           {/* Desktop Widgets */}
           {widgets.map((widget) => {
+            const override = responsiveLayout.byType[widget.type];
+            const wx = override ? override.x : widget.x;
+            const wy = override ? override.y : widget.y;
+            const wScale = override ? override.scale : (responsiveLayout.isCompact ? 0.65 : 1);
+            const allowDrag = !responsiveLayout.isCompact;
+
             return (
               <motion.div
                 key={widget.id}
-                drag
+                drag={allowDrag}
                 dragMomentum={false}
-                initial={{ opacity: 0, scale: 0.8, x: widget.x, y: widget.y }}
-                animate={{ opacity: 1, scale: 1, x: widget.x, y: widget.y }}
-                className="absolute top-0 left-0 group z-0 cursor-grab active:cursor-grabbing pointer-events-auto"
+                initial={{ opacity: 0, scale: wScale * 0.92, x: wx, y: wy }}
+                animate={{ opacity: 1, scale: wScale, x: wx, y: wy }}
+                transition={{ duration: 0.25, ease: [0.22, 1, 0.36, 1] }}
+                style={{ transformOrigin: "top left" }}
+                className={`absolute top-0 left-0 group z-0 pointer-events-auto ${
+                  allowDrag ? "cursor-grab active:cursor-grabbing" : ""
+                }`}
                 onDragEnd={(e, info) => {
+                  if (!allowDrag) return;
                   const updated = widgets.map(w => 
                     w.id === widget.id ? { ...w, x: w.x + info.offset.x, y: w.y + info.offset.y } : w
                   );
@@ -609,29 +746,23 @@ export default function Desktop({ setStage, isLocked = false }) {
                 }}
               >
                 {widget.type === 'calendar' && <CalendarWidget />}
-                {widget.type === 'weather' && <WeatherWidget />}
                 {widget.type === 'photo' && <PhotoWidget />}
                 {widget.type === 'clock' && <ClockWidget />}
-                {widget.type === 'glass_clock' && <GlassClockWidget />}
-                {widget.type === 'glass_calendar' && <GlassCalendarWidget />}
-                {widget.type === 'glass_weather' && <GlassWeatherWidget />}
-                {widget.type === 'glass_world_clock' && <GlassWorldClockWidget />}
-                {widget.type === 'glass_small_world_clock' && <GlassSmallWorldClockWidget />}
                 {widget.type === 'glass_reminders' && <GlassRemindersWidget />}
-                {widget.type === 'glass_wide_reminders' && <GlassWideRemindersWidget />}
-                {widget.type === 'glass_mini_calendar' && <GlassMiniCalendarWidget />}
-                {widget.type === 'glass_sf_weather' && <GlassSFWeatherWidget />}
                 {widget.type === 'glass_day' && <GlassDayWidget />}
                 {widget.type === 'glass_music_player' && <GlassMusicPlayerWidget />}
                 {widget.type === 'glass_github_contributions' && <GlassGitHubContributionsWidget />}
+                {widget.type === 'glass_projects_folder' && <GlassProjectsFolderWidget />}
                 
-                {/* Remove button (visible on hover) */}
-                <button
-                  onClick={() => handleRemoveWidget(widget.id)}
-                  className="absolute -top-2 -left-2 bg-white/80 hover:bg-white text-gray-800 rounded-full w-6 h-6 flex items-center justify-center shadow-md opacity-0 group-hover:opacity-100 transition-opacity z-50 text-xs backdrop-blur-md"
-                >
-                  <FiX />
-                </button>
+                {/* Remove button (visible on hover — hidden for permanent widgets) */}
+                {widget.type !== 'glass_projects_folder' && (
+                  <button
+                    onClick={() => handleRemoveWidget(widget.id)}
+                    className="absolute -top-2 -left-2 bg-white/80 hover:bg-white text-gray-800 rounded-full w-6 h-6 flex items-center justify-center shadow-md opacity-0 group-hover:opacity-100 transition-opacity z-50 text-xs backdrop-blur-md"
+                  >
+                    <FiX />
+                  </button>
+                )}
               </motion.div>
             );
           })}
@@ -640,18 +771,29 @@ export default function Desktop({ setStage, isLocked = false }) {
           {showIcons && (
             <div className="absolute inset-0 pointer-events-none">
               {allDesktopItems.map((item, index) => {
-                const itemX = item.x !== undefined ? item.x : 16 + index * 100;
-                const itemY = item.y !== undefined ? item.y : 32 + index * 100;
+                const useCompactFolder = responsiveLayout.isCompact && responsiveLayout.folderPos && index === 0;
+                const itemX = useCompactFolder
+                  ? responsiveLayout.folderPos.x
+                  : item.x !== undefined
+                    ? item.x
+                    : 16 + index * 100;
+                const itemY = useCompactFolder
+                  ? responsiveLayout.folderPos.y
+                  : item.y !== undefined
+                    ? item.y
+                    : 32 + index * 100;
+                const itemScale = responsiveLayout.isCompact ? responsiveLayout.folderScale : 1;
                 const isCut = isCutMode && clipboard && clipboard.some(c => c.id === item.id);
                 return (
                 <motion.div
                   key={item.id}
-                  drag
+                  drag={!responsiveLayout.isCompact}
                   dragMomentum={false}
                   dragElastic={0}
                   dragTransition={{ power: 0, modifyTargetVelocity: () => 0 }}
-                  initial={{ opacity: 0, scale: 0.8, x: itemX, y: itemY }}
-                  animate={{ opacity: isCut ? 0.45 : 1, scale: 1, x: itemX, y: itemY }}
+                  initial={{ opacity: 0, scale: itemScale * 0.9, x: itemX, y: itemY }}
+                  animate={{ opacity: isCut ? 0.45 : 1, scale: itemScale, x: itemX, y: itemY }}
+                  style={{ transformOrigin: "top left" }}
                   transition={{ delay: index * 0.05 }}
                   className={`
                     absolute top-0 left-0 pointer-events-auto flex flex-col items-center justify-center w-20 p-2 rounded-lg cursor-grab active:cursor-grabbing
@@ -776,23 +918,6 @@ export default function Desktop({ setStage, isLocked = false }) {
 
               <div className="flex flex-col items-center">
                 <div className="w-full mb-3 flex items-center justify-between">
-                  <span className="text-white/90 font-medium">Weather</span>
-                  <button 
-                    onClick={() => {
-                      window.dispatchEvent(new CustomEvent("os_widget_added", { detail: { type: 'weather' } }));
-                    }}
-                    className="px-3 py-1 bg-white/20 rounded-full text-xs text-white hover:bg-white/30"
-                  >
-                    Add
-                  </button>
-                </div>
-                <div className="pointer-events-none scale-100 transform origin-top w-full flex justify-center">
-                  <WeatherWidget />
-                </div>
-              </div>
-
-              <div className="flex flex-col items-center">
-                <div className="w-full mb-3 flex items-center justify-between">
                   <span className="text-white/90 font-medium">Photos</span>
                   <button 
                     onClick={() => {
@@ -827,74 +952,6 @@ export default function Desktop({ setStage, isLocked = false }) {
 
               <div className="flex flex-col items-center">
                 <div className="w-full mb-3 flex items-center justify-between">
-                  <span className="text-white/90 font-medium">Glass Clock</span>
-                  <button 
-                    onClick={() => {
-                      window.dispatchEvent(new CustomEvent("os_widget_added", { detail: { type: 'glass_clock' } }));
-                    }}
-                    className="px-3 py-1 bg-white/20 rounded-full text-xs text-white hover:bg-white/30"
-                  >
-                    Add
-                  </button>
-                </div>
-                <div className="pointer-events-none scale-100 transform origin-top w-full flex justify-center">
-                  <GlassClockWidget />
-                </div>
-              </div>
-
-              <div className="flex flex-col items-center">
-                <div className="w-full mb-3 flex items-center justify-between">
-                  <span className="text-white/90 font-medium">Glass Calendar</span>
-                  <button 
-                    onClick={() => {
-                      window.dispatchEvent(new CustomEvent("os_widget_added", { detail: { type: 'glass_calendar' } }));
-                    }}
-                    className="px-3 py-1 bg-white/20 rounded-full text-xs text-white hover:bg-white/30"
-                  >
-                    Add
-                  </button>
-                </div>
-                <div className="pointer-events-none scale-100 transform origin-top w-full flex justify-center">
-                  <GlassCalendarWidget />
-                </div>
-              </div>
-
-              <div className="flex flex-col items-center">
-                <div className="w-full mb-3 flex items-center justify-between">
-                  <span className="text-white/90 font-medium">Glass Weather</span>
-                  <button 
-                    onClick={() => {
-                      window.dispatchEvent(new CustomEvent("os_widget_added", { detail: { type: 'glass_weather' } }));
-                    }}
-                    className="px-3 py-1 bg-white/20 rounded-full text-xs text-white hover:bg-white/30"
-                  >
-                    Add
-                  </button>
-                </div>
-                <div className="pointer-events-none scale-100 transform origin-top w-full flex justify-center">
-                  <GlassWeatherWidget />
-                </div>
-              </div>
-
-              <div className="flex flex-col items-center">
-                <div className="w-full mb-3 flex items-center justify-between">
-                  <span className="text-white/90 font-medium">Glass World Clock</span>
-                  <button 
-                    onClick={() => {
-                      window.dispatchEvent(new CustomEvent("os_widget_added", { detail: { type: 'glass_world_clock' } }));
-                    }}
-                    className="px-3 py-1 bg-white/20 rounded-full text-xs text-white hover:bg-white/30"
-                  >
-                    Add
-                  </button>
-                </div>
-                <div className="pointer-events-none scale-100 transform origin-top w-full flex justify-center">
-                  <GlassWorldClockWidget />
-                </div>
-              </div>
-
-              <div className="flex flex-col items-center">
-                <div className="w-full mb-3 flex items-center justify-between">
                   <span className="text-white/90 font-medium">Glass Reminders</span>
                   <button 
                     onClick={() => {
@@ -907,74 +964,6 @@ export default function Desktop({ setStage, isLocked = false }) {
                 </div>
                 <div className="pointer-events-none scale-100 transform origin-top w-full flex justify-center">
                   <GlassRemindersWidget />
-                </div>
-              </div>
-
-              <div className="flex flex-col items-center">
-                <div className="w-full mb-3 flex items-center justify-between">
-                  <span className="text-white/90 font-medium">Glass Wide Reminders</span>
-                  <button 
-                    onClick={() => {
-                      window.dispatchEvent(new CustomEvent("os_widget_added", { detail: { type: 'glass_wide_reminders' } }));
-                    }}
-                    className="px-3 py-1 bg-white/20 rounded-full text-xs text-white hover:bg-white/30"
-                  >
-                    Add
-                  </button>
-                </div>
-                <div className="pointer-events-none scale-100 transform origin-top w-full flex justify-center">
-                  <GlassWideRemindersWidget />
-                </div>
-              </div>
-
-              <div className="flex flex-col items-center">
-                <div className="w-full mb-3 flex items-center justify-between">
-                  <span className="text-white/90 font-medium">Glass Small World Clock</span>
-                  <button 
-                    onClick={() => {
-                      window.dispatchEvent(new CustomEvent("os_widget_added", { detail: { type: 'glass_small_world_clock' } }));
-                    }}
-                    className="px-3 py-1 bg-white/20 rounded-full text-xs text-white hover:bg-white/30"
-                  >
-                    Add
-                  </button>
-                </div>
-                <div className="pointer-events-none scale-100 transform origin-top w-full flex justify-center">
-                  <GlassSmallWorldClockWidget />
-                </div>
-              </div>
-
-              <div className="flex flex-col items-center">
-                <div className="w-full mb-3 flex items-center justify-between">
-                  <span className="text-white/90 font-medium">Glass Mini Calendar</span>
-                  <button 
-                    onClick={() => {
-                      window.dispatchEvent(new CustomEvent("os_widget_added", { detail: { type: 'glass_mini_calendar' } }));
-                    }}
-                    className="px-3 py-1 bg-white/20 rounded-full text-xs text-white hover:bg-white/30"
-                  >
-                    Add
-                  </button>
-                </div>
-                <div className="pointer-events-none scale-100 transform origin-top w-full flex justify-center">
-                  <GlassMiniCalendarWidget />
-                </div>
-              </div>
-
-              <div className="flex flex-col items-center">
-                <div className="w-full mb-3 flex items-center justify-between">
-                  <span className="text-white/90 font-medium">Glass SF Weather</span>
-                  <button 
-                    onClick={() => {
-                      window.dispatchEvent(new CustomEvent("os_widget_added", { detail: { type: 'glass_sf_weather' } }));
-                    }}
-                    className="px-3 py-1 bg-white/20 rounded-full text-xs text-white hover:bg-white/30"
-                  >
-                    Add
-                  </button>
-                </div>
-                <div className="pointer-events-none scale-100 transform origin-top w-full flex justify-center">
-                  <GlassSFWeatherWidget />
                 </div>
               </div>
 
@@ -1029,6 +1018,23 @@ export default function Desktop({ setStage, isLocked = false }) {
                 </div>
                 <div className="pointer-events-none transform origin-top scale-[0.52] w-[590px] h-[125px] flex items-start justify-center overflow-hidden">
                   <GlassGitHubContributionsWidget />
+                </div>
+              </div>
+
+              <div className="flex flex-col items-center">
+                <div className="w-full mb-3 flex items-center justify-between">
+                  <span className="text-white/90 font-medium">Projects Lookbook</span>
+                  <button 
+                    onClick={() => {
+                      window.dispatchEvent(new CustomEvent("os_widget_added", { detail: { type: 'glass_projects_folder' } }));
+                    }}
+                    className="px-3 py-1 bg-white/20 rounded-full text-xs text-white hover:bg-white/30"
+                  >
+                    Add
+                  </button>
+                </div>
+                <div className="pointer-events-none scale-[0.68] transform origin-top w-full flex justify-center -mb-24">
+                  <GlassProjectsFolderWidget />
                 </div>
               </div>
             </div>

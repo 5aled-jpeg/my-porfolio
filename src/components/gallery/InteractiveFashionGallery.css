@@ -6,12 +6,7 @@
   overflow: hidden;
   user-select: none;
   font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", sans-serif;
-  cursor: grab;
-  touch-action: none;
-}
-
-.ifg-root.dragging {
-  cursor: grabbing;
+  cursor: default;
 }
 
 .ifg-root.zoom-mode {
@@ -33,7 +28,6 @@
   transform-origin: 0 0;
   will-change: transform;
   isolation: isolate;
-  touch-action: none;
 }
 
 .ifg-grid-container {

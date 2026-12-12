@@ -70,7 +70,7 @@ const TrafficLights = ({ windowId }) => {
 
 export default function PhoneApp({ windowId }) {
   const isDarkMode = useAppStore((s) => s.isDarkMode);
-  const [selectedContactId, setSelectedContactId] = useState("chris");
+  const [selectedContactId, setSelectedContactId] = useState("abdelkader");
   const [searchQuery, setSearchQuery] = useState("");
   const [showDialer, setShowDialer] = useState(false);
   const [dialedNumber, setDialedNumber] = useState("");
@@ -107,106 +107,89 @@ export default function PhoneApp({ windowId }) {
   // Initial Seed Contacts
   const [contacts, setContacts] = useState([
     {
-      id: "chris",
-      name: "Chris",
-      avatar: "/icons/PngItem_4082636.png",
-      avatarBg: "bg-red-100 dark:bg-red-950/60",
-      device: "mobile",
+      id: "abdelkader",
+      name: "Abdelkader",
+      avatar: "/icons/friends/abdelkader.jpg",
+      avatarBg: "bg-[#D6ECFF] dark:bg-[#192838]",
+      device: "iPhone",
       type: "mobile",
-      time: "Yesterday",
-      dateLabel: "Yesterday",
+      time: "Today",
+      dateLabel: "Today",
       isOutgoing: false,
-      email: "chris@icloud.com",
+      email: "",
       history: [
-        { type: "Incoming Call", time: "Yesterday - 1:45 PM", duration: "10 mins 15 secs" }
+        { type: "Incoming Call", time: "Today - 2:15 PM", duration: "6 mins 24 secs" }
       ]
     },
     {
-      id: "guillermo",
-      name: "Guillermo Castillo",
-      avatar: "/icons/PngItem_6452863.png",
-      avatarBg: "bg-orange-200 dark:bg-orange-950/60",
-      device: "iPhone",
+      id: "abdou",
+      name: "Abdou",
+      avatar: "/icons/friends/abdou.jpg",
+      avatarBg: "bg-[#D5F3E8] dark:bg-[#172b26]",
+      device: "mobile",
       type: "mobile",
-      time: "9:30 AM",
+      time: "Today",
       dateLabel: "Today",
       isOutgoing: true,
-      email: "guillermo.c@apple.com",
+      email: "",
       history: [
-        { type: "Outgoing Call", time: "Today - 9:30 AM", duration: "31 seconds" },
-        { type: "Incoming Call", time: "Yesterday - 4:15 PM", duration: "2 mins 40 secs" },
-        { type: "Missed Call", time: "Monday - 11:02 AM", duration: "Missed" }
+        { type: "Outgoing Call", time: "Today - 11:40 AM", duration: "3 mins 12 secs" }
       ]
     },
     {
-      id: "rigo",
-      name: "Rigo Rangel",
-      avatar: "/icons/PngItem_5031003.png",
-      avatarBg: "bg-sky-100 dark:bg-sky-950/60",
-      device: "mobile",
+      id: "samia",
+      name: "Samia",
+      avatar: "/icons/friends/samia.jpg",
+      avatarBg: "bg-[#F3DFF5] dark:bg-[#2a1d2e]",
+      device: "iPhone",
       type: "mobile",
       time: "Yesterday",
       dateLabel: "Yesterday",
       isOutgoing: false,
-      email: "rigo.rangel@icloud.com",
+      email: "",
       history: [
-        { type: "Incoming Call", time: "Yesterday - 5:20 PM", duration: "4 mins 12 secs" },
-        { type: "Outgoing Call", time: "3/28/25 - 10:15 AM", duration: "1 min 5 secs" }
+        { type: "Incoming Call", time: "Yesterday - 8:30 PM", duration: "12 mins 05 secs" }
       ]
     },
     {
-      id: "brian",
-      name: "Brian",
-      avatar: "/icons/PngItem_4409921.png",
-      avatarBg: "bg-amber-100 dark:bg-amber-950/60",
+      id: "djawad",
+      name: "Djawad",
+      avatar: "/icons/friends/djawad.jpg",
+      avatarBg: "bg-[#FFE6D1] dark:bg-[#2f231a]",
       device: "mobile",
       type: "mobile",
-      time: "3/30/25",
-      dateLabel: "3/30/25",
-      isOutgoing: false,
-      email: "brian@apple.com",
+      time: "Yesterday",
+      dateLabel: "Yesterday",
+      isOutgoing: true,
+      email: "",
       history: [
-        { type: "Incoming Call", time: "3/30/25 - 2:00 PM", duration: "45 seconds" }
+        { type: "Outgoing Call", time: "Yesterday - 4:10 PM", duration: "1 min 48 secs" }
       ]
     },
     {
-      id: "mayuri",
-      name: "Mayuri",
-      avatar: "/icons/PngItem_4608119.png",
-      avatarBg: "bg-purple-100 dark:bg-purple-950/60",
-      device: "mobile",
-      type: "mobile",
-      time: "3/30/25",
-      dateLabel: "3/30/25",
-      isOutgoing: false,
-      email: "mayuri@yahoo.com",
-      history: [
-        { type: "Incoming Call", time: "3/30/25 - 9:15 AM", duration: "1 min 22 secs" }
-      ]
-    },
-    {
-      id: "liz",
-      name: "Liz Dizon",
-      avatar: "/icons/PngItem_4082636.png",
-      avatarBg: "bg-rose-200 dark:bg-rose-950/60",
+      id: "islem",
+      name: "Islem",
+      avatar: "/icons/friends/islem.jpg",
+      avatarBg: "bg-[#E1E4FF] dark:bg-[#1e2034]",
       device: "iPhone",
       type: "mobile",
-      time: "3/29/25",
-      dateLabel: "3/29/25",
+      time: "Yesterday",
+      dateLabel: "Yesterday",
       isOutgoing: false,
-      email: "liz.dizon@hotmail.com",
+      email: "",
       history: [
-        { type: "Incoming Call", time: "3/29/25 - 6:40 PM", duration: "5 mins 8 secs" }
+        { type: "Incoming Call", time: "Yesterday - 1:20 PM", duration: "4 mins 35 secs" }
       ]
     }
   ]);
 
   // Favourites list
   const favourites = [
-    { id: "chris", name: "Chris", avatar: "/icons/PngItem_4082636.png", bgClass: "bg-red-100 dark:bg-red-950/60", iconType: "phone" },
-    { id: "brian", name: "Brian", avatar: "/icons/PngItem_4409921.png", bgClass: "bg-amber-100 dark:bg-amber-950/60", iconType: "message" },
-    { id: "mayuri", name: "Mayuri", avatar: "/icons/PngItem_4608119.png", bgClass: "bg-purple-100 dark:bg-purple-950/60", iconType: "message" },
-    { id: "rigo_fav", name: "Rigo", avatar: "/icons/PngItem_5031003.png", bgClass: "bg-sky-100 dark:bg-sky-950/60", iconType: "video" }
+    { id: "abdelkader", name: "Abdelkader", avatar: "/icons/friends/abdelkader.jpg", bgClass: "bg-[#D6ECFF] dark:bg-[#192838]", iconType: "phone" },
+    { id: "abdou", name: "Abdou", avatar: "/icons/friends/abdou.jpg", bgClass: "bg-[#D5F3E8] dark:bg-[#172b26]", iconType: "message" },
+    { id: "samia", name: "Samia", avatar: "/icons/friends/samia.jpg", bgClass: "bg-[#F3DFF5] dark:bg-[#2a1d2e]", iconType: "message" },
+    { id: "djawad", name: "Djawad", avatar: "/icons/friends/djawad.jpg", bgClass: "bg-[#FFE6D1] dark:bg-[#2f231a]", iconType: "video" },
+    { id: "islem", name: "Islem", avatar: "/icons/friends/islem.jpg", bgClass: "bg-[#E1E4FF] dark:bg-[#1e2034]", iconType: "phone" }
   ];
 
   // Handle contact selection
@@ -228,7 +211,7 @@ export default function PhoneApp({ windowId }) {
   // Place mock call
   const handlePlaceCall = (contactInfo) => {
     let name = "Unknown";
-    let avatar = "/icons/PngItem_5031003.png";
+    let avatar = "/icons/friends/abdelkader.jpg";
     let bg = "linear-gradient(135deg, #757f9a 0%, #d7dde8 100%)";
 
     if (contactInfo) {
@@ -332,37 +315,37 @@ export default function PhoneApp({ windowId }) {
           </div>
         </div>
 
-        {/* Favourites list (4 Contacts grid) */}
-        <div className="px-4 py-2 grid grid-cols-4 gap-3 shrink-0">
-          {favourites.map(fav => (
-            <div 
-              key={fav.id} 
-              onClick={() => {
-                const matched = contacts.find(c => c.name.toLowerCase().includes(fav.name.toLowerCase()));
-                if (matched) {
-                  handleSelectContact(matched);
-                } else {
-                  const fallback = contacts.find(c => c.id === "chris");
-                  if (fallback) handleSelectContact(fallback);
-                }
-              }}
-              className="flex flex-col items-center cursor-pointer group text-center"
-            >
+        {/* Favourites list (5 Friends grid) */}
+        <div className="px-3 py-2 grid grid-cols-5 gap-2 shrink-0">
+          {favourites.map(fav => {
+            const isSelected = selectedContactId === fav.id;
+            return (
               <div 
-                className={`relative w-[72px] h-[112px] rounded-[16px] flex items-center justify-center shadow-md p-1 overflow-hidden transition duration-150 active:scale-95 group-hover:brightness-105 ${getFavBg(fav)}`}
+                key={fav.id} 
+                onClick={() => {
+                  const matched = contacts.find(c => c.id === fav.id);
+                  if (matched) handleSelectContact(matched);
+                }}
+                className="flex flex-col items-center cursor-pointer group text-center"
               >
-                <img src={fav.avatar} alt={fav.name} className="w-[72px] h-[72px] object-contain mt-2" />
+                <div 
+                  className={`relative w-full aspect-[3/4] rounded-[14px] flex items-center justify-center shadow-md overflow-hidden transition duration-150 active:scale-95 group-hover:brightness-105 ${getFavBg(fav)} ${
+                    isSelected ? "ring-2 ring-[#007AFF] ring-offset-1 dark:ring-offset-[#1E1E1E]" : ""
+                  }`}
+                >
+                  <img src={fav.avatar} alt={fav.name} className="w-full h-full object-cover object-center" />
+                </div>
+                <span className={`text-[9.5px] font-semibold truncate w-full mt-1.5 flex items-center justify-center gap-0.5 ${
+                  isDarkMode ? "text-gray-400" : "text-gray-500"
+                }`}>
+                  {fav.iconType === "phone" && <Phone size={9} className="stroke-[2.5] shrink-0" />}
+                  {fav.iconType === "message" && <MessageSquare size={9} className="stroke-[2.5] shrink-0" />}
+                  {fav.iconType === "video" && <Video size={9} className="stroke-[2.5] shrink-0" />}
+                  <span className="truncate">{fav.name}</span>
+                </span>
               </div>
-              <span className={`text-[10px] font-semibold truncate w-full mt-1.5 flex items-center justify-center gap-1 ${
-                isDarkMode ? "text-gray-400" : "text-gray-500"
-              }`}>
-                {fav.iconType === "phone" && <Phone size={10} className="stroke-[2.5]" />}
-                {fav.iconType === "message" && <MessageSquare size={10} className="stroke-[2.5]" />}
-                {fav.iconType === "video" && <Video size={10} className="stroke-[2.5]" />}
-                <span>{fav.name}</span>
-              </span>
-            </div>
-          ))}
+            );
+          })}
         </div>
 
         {/* Recents list heading */}
@@ -390,9 +373,9 @@ export default function PhoneApp({ windowId }) {
                 >
                   <div className="flex items-center gap-3 min-w-0">
                     <div 
-                      className={`w-9 h-9 rounded-full overflow-hidden flex items-center justify-center shrink-0 shadow-sm p-0.5 ${getAvatarBg(recent)}`}
+                      className={`w-9 h-9 rounded-full overflow-hidden flex items-center justify-center shrink-0 shadow-sm ${getAvatarBg(recent)}`}
                     >
-                      <img src={recent.avatar} alt={recent.name} className="w-full h-full object-contain" />
+                      <img src={recent.avatar} alt={recent.name} className="w-full h-full object-cover" />
                     </div>
                     
                     <div className="flex flex-col min-w-0">
@@ -499,9 +482,9 @@ export default function PhoneApp({ windowId }) {
         {activeCallContact ? (
           <div className="absolute inset-0 bg-[#0c0c0c] z-50 flex flex-col items-center justify-center text-white animate-fadeSlide">
             <div 
-              className={`w-24 h-24 rounded-full overflow-hidden flex items-center justify-center p-1 shadow-2xl mb-4 ${getAvatarBg(activeCallContact)}`}
+              className={`w-24 h-24 rounded-full overflow-hidden flex items-center justify-center shadow-2xl mb-4 ring-2 ring-white/20 ${getAvatarBg(activeCallContact)}`}
             >
-              <img src={activeCallContact.avatar} alt="" className="w-full h-full object-contain" />
+              <img src={activeCallContact.avatar} alt={activeCallContact.name} className="w-full h-full object-cover" />
             </div>
 
             <h2 className="text-xl font-semibold tracking-wide">{activeCallContact.name}</h2>
@@ -598,15 +581,14 @@ export default function PhoneApp({ windowId }) {
             <div 
               className={`flex-1 rounded-[16px] overflow-hidden relative flex flex-col justify-between p-6 pb-6 transition-all duration-300 shadow-xl ${getAvatarBg(selectedContact)}`}
             >
-              {/* Profile Image filling upper portion (with chest torso blurred) */}
-              <div className="absolute inset-0 z-0 overflow-hidden rounded-[16px]">
+              {/* Soft ambient backdrop glow */}
+              <div className="absolute inset-0 z-0 overflow-hidden rounded-[16px] pointer-events-none">
                 <img 
                   src={selectedContact.avatar} 
                   alt="" 
-                  className="absolute top-2 left-1/2 -translate-x-1/2 h-[55%] object-contain object-top select-none pointer-events-none z-0 mt-0" 
+                  className="w-full h-full object-cover scale-110 blur-3xl opacity-35 dark:opacity-25 select-none" 
                 />
-                {/* Backdrop blur container selectively placed over lower half body torso */}
-                <div className="absolute top-[40%] bottom-0 left-0 right-0 backdrop-blur-[6px] bg-transparent z-1" />
+                <div className="absolute inset-0 bg-gradient-to-b from-black/5 via-black/15 to-black/55 dark:from-black/20 dark:via-black/45 dark:to-black/80" />
               </div>
 
               {/* Top Row: Edit (Translucent Glass Pill Button at Top Right) */}
@@ -616,15 +598,23 @@ export default function PhoneApp({ windowId }) {
                 </button>
               </div>
 
-              {/* Invisible space pushes controls down */}
-              <div className="flex-1 z-10"></div>
-
-              {/* Lower Section: Name, Buttons, Tab bar, Details Card */}
-              <div className="z-20 w-full flex flex-col items-center mt-auto">
+              {/* Centered Crisp Memoji Portrait */}
+              <div className="z-10 flex flex-col items-center justify-center my-auto pt-1 pb-2">
+                <div className="w-32 h-32 rounded-full overflow-hidden shadow-2xl ring-2 ring-white/40 mb-3">
+                  <img 
+                    src={selectedContact.avatar} 
+                    alt={selectedContact.name} 
+                    className="w-full h-full object-cover select-none pointer-events-none" 
+                  />
+                </div>
                 {/* Adaptive Big Contact Name */}
-                <h1 className="text-slate-800 dark:text-white text-[32px] font-bold tracking-wide text-center drop-shadow-md select-text mb-4">
+                <h1 className="text-slate-900 dark:text-white text-[30px] font-bold tracking-wide text-center drop-shadow-sm select-text">
                   {selectedContact.name}
                 </h1>
+              </div>
+
+              {/* Lower Section: Buttons, Tab bar, Details Card */}
+              <div className="z-20 w-full flex flex-col items-center">
 
                 {/* 4 Adaptive Glass Circle buttons */}
                 <div className="flex items-center justify-center gap-5 mb-5">

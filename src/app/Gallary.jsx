@@ -92,7 +92,7 @@ export default function MacGallery({ windowId }) {
         {/* Center / Right: Instructions / Controls Hint */}
         <div className="flex items-center gap-2">
           <span className={`text-[11px] font-medium hidden sm:inline ${isDarkMode ? "text-white/40" : "text-gray-400"}`}>
-            Drag to pan &bull; Click to inspect &bull; Zoom 1 / 2 / 3 &bull; Esc to close
+            Click to inspect &bull; Zoom 1 / 2 / 3 &bull; Esc to close
           </span>
         </div>
       </header>

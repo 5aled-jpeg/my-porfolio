@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useCallback, useRef } from "react";
-import { useAppStore } from "../store/Appstore";
+import { useAppStore, audioInstance } from "../store/Appstore";
 import { songs } from "../constants/songs";
 import { FiShuffle } from "react-icons/fi";
 import { BsFillPlayFill, BsFillPauseFill, BsFillSkipForwardFill, BsFillSkipBackwardFill } from "react-icons/bs";
@@ -50,7 +50,10 @@ export default function LockScreen({ goNext, isLocked, isActive = true }) {
   const [isUnlocking, setIsUnlocking] = useState(false);
   const [time, setTime] = useState(new Date());
   const [lockscreenWallpaper, setLockscreenWallpaper] = useState(() => {
-    return localStorage.getItem("lockscreen_wallpaper") || "/Wallpaper/FGrad_Feb21_Mac.png";
+    if (!localStorage.getItem("desktop_wallpaper_preset_v6")) {
+      return "/Wallpaper/midnight-waves.jpg";
+    }
+    return localStorage.getItem("lockscreen_wallpaper") || "/Wallpaper/midnight-waves.jpg";
   });
   const [depthEnabled, setDepthEnabled] = useState(() => {
     return localStorage.getItem("lockscreen_depth_effect") === "true";
@@ -79,14 +82,13 @@ export default function LockScreen({ goNext, isLocked, isActive = true }) {
     }
   }, [isLocked]);
 
-  // Sync with active audio element duration & time updates
+  // Sync with shared audioInstance duration & time updates
   useEffect(() => {
     if (!isAudioPlaying) return;
     const interval = setInterval(() => {
-      const audioEl = document.querySelector("audio");
-      if (audioEl) {
-        setCurrentTime(audioEl.currentTime);
-        setDuration(audioEl.duration || 0);
+      if (audioInstance) {
+        setCurrentTime(audioInstance.currentTime || 0);
+        setDuration(audioInstance.duration || 0);
       }
     }, 250);
     return () => clearInterval(interval);
@@ -119,11 +121,11 @@ export default function LockScreen({ goNext, isLocked, isActive = true }) {
   });
   const [profilePhoto, setProfilePhoto] = useState(() => {
     const photo = localStorage.getItem("lock_profile_photo");
-    if (!photo || photo === "/icons/apple.png" || photo.includes("bf57026ee") || !localStorage.getItem("lock_has_cow_v1")) {
-      localStorage.setItem("lock_profile_photo", "/icons/khaled-avatar.png");
+    if (!photo || photo === "/icons/apple.png" || photo === "/icons/khaled-avatar.png" || photo.includes("bf57026ee") || !localStorage.getItem("lock_has_memoji_v2")) {
+      localStorage.setItem("lock_profile_photo", "/icons/khaled-memoji.jpg");
       localStorage.setItem("lock_profile_bg", "transparent");
-      localStorage.setItem("lock_has_cow_v1", "true");
-      return "/icons/khaled-avatar.png";
+      localStorage.setItem("lock_has_memoji_v2", "true");
+      return "/icons/khaled-memoji.jpg";
     }
     return photo;
   });
@@ -416,9 +418,8 @@ export default function LockScreen({ goNext, isLocked, isActive = true }) {
                     const rect = e.currentTarget.getBoundingClientRect();
                     const clickX = e.clientX - rect.left;
                     const percentage = clickX / rect.width;
-                    const audioEl = document.querySelector("audio");
-                    if (audioEl && duration) {
-                      audioEl.currentTime = percentage * duration;
+                    if (audioInstance && duration) {
+                      audioInstance.currentTime = percentage * duration;
                       setCurrentTime(percentage * duration);
                     }
                   }}

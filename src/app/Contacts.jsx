@@ -68,116 +68,74 @@ const TrafficLights = ({ windowId }) => {
 
 const defaultContacts = [
   {
-    id: "antonio",
-    firstName: "Antonio",
-    lastName: "Manriquez",
-    avatar: "/icons/PngItem_6452863.png",
-    avatarBg: "bg-orange-100 dark:bg-orange-950/40",
-    gradient: "from-[#ff9f0a]/80 to-[#ff3b30]/80",
-    phone: "(919) 555-0192",
-    email: "antonio.m@icloud.com",
-    workEmail: "amanriquez@trioceramics.com",
-    address: "124 Market St, San Francisco CA 94102",
-    birthday: "Jan 12",
-    notes: "Met at the ceramics workshop."
-  },
-  {
-    id: "magico",
-    firstName: "Magico",
-    lastName: "Martinez",
-    avatar: "/icons/PngItem_5031003.png",
-    avatarBg: "bg-emerald-100 dark:bg-emerald-950/40",
-    gradient: "from-[#30d158]/80 to-[#116928]/80",
-    phone: "(919) 555-0143",
-    email: "magico.m@icloud.com",
-    workEmail: "mmartinez@apple.com",
-    address: "455 Cupertino Way, Cupertino CA 95014",
-    birthday: "Mar 05",
-    notes: "App designer."
-  },
-  {
-    id: "graham",
-    firstName: "Graham",
-    lastName: "McBride",
-    avatar: "/icons/PngItem_4409921.png",
-    avatarBg: "bg-purple-100 dark:bg-purple-950/40",
-    gradient: "from-[#bf5af2]/80 to-[#5e5ce6]/80",
-    phone: "(919) 555-0177",
-    email: "graham@icloud.com",
-    workEmail: "gmcbride@trioceramics.com",
-    address: "789 Pine St, Seattle WA 98101",
-    birthday: "Jul 19",
-    notes: "Exhibition art coordinator."
-  },
-  {
-    id: "jay",
-    firstName: "Jay",
-    lastName: "Mung",
-    avatar: "/icons/PngItem_4608119.png",
+    id: "abdelkader",
+    firstName: "Abdelkader",
+    lastName: "",
+    avatar: "/icons/friends/abdelkader.jpg",
     avatarBg: "bg-sky-100 dark:bg-sky-950/40",
     gradient: "from-[#0a84ff]/80 to-[#0040dd]/80",
-    phone: "(919) 555-0128",
-    email: "jay.mung@icloud.com",
-    workEmail: "jmung@trioceramics.com",
-    address: "321 Oak Ave, Portland OR 97201",
-    birthday: "Nov 02",
-    notes: "Monstera collector."
+    phone: "",
+    email: "",
+    workEmail: "",
+    address: "Algeria",
+    birthday: "",
+    notes: "Friend"
   },
   {
-    id: "sarah",
-    firstName: "Sarah",
-    lastName: "Murguia",
-    avatar: "/icons/PngItem_4082636.png",
-    avatarBg: "bg-pink-100 dark:bg-pink-950/40",
-    gradient: "from-[#e46e88] to-[#993b50]",
-    phone: "(919) 555-2481",
-    email: "SarMurguia@icloud.com",
-    workEmail: "hello@trioceramics.com",
-    address: "2399 Elm St, Raleigh NC 27601",
-    birthday: "Sep 21",
-    notes: "Lead ceramic designer."
+    id: "abdou",
+    firstName: "Abdou",
+    lastName: "",
+    avatar: "/icons/friends/abdou.jpg",
+    avatarBg: "bg-emerald-100 dark:bg-emerald-950/40",
+    gradient: "from-[#30d158]/80 to-[#116928]/80",
+    phone: "",
+    email: "",
+    workEmail: "",
+    address: "Algeria",
+    birthday: "",
+    notes: "Friend"
   },
   {
-    id: "ryan",
-    firstName: "Ryan",
-    lastName: "Notch",
-    avatar: "/icons/PngItem_5031003.png",
-    avatarBg: "bg-blue-100 dark:bg-blue-950/40",
-    gradient: "from-[#64d2ff]/80 to-[#0a84ff]/80",
-    phone: "(919) 555-0185",
-    email: "ryan.notch@icloud.com",
-    workEmail: "rnotch@trioceramics.com",
-    address: "567 Birch Rd, Asheville NC 28801",
-    birthday: "May 14",
-    notes: "Monstera delivery coordinator."
+    id: "samia",
+    firstName: "Samia",
+    lastName: "",
+    avatar: "/icons/friends/samia.jpg",
+    avatarBg: "bg-purple-100 dark:bg-purple-950/40",
+    gradient: "from-[#bf5af2]/80 to-[#5e5ce6]/80",
+    phone: "",
+    email: "",
+    workEmail: "",
+    address: "Algeria",
+    birthday: "",
+    notes: "Friend"
   },
   {
-    id: "aga",
-    firstName: "Aga",
-    lastName: "Orlova",
-    avatar: "/icons/PngItem_4608119.png",
-    avatarBg: "bg-rose-100 dark:bg-rose-950/40",
-    gradient: "from-[#ff6482]/80 to-[#ff2d55]/80",
-    phone: "(919) 555-0133",
-    email: "aga.orlova@icloud.com",
-    workEmail: "aorlova@trioceramics.com",
-    address: "890 Spruce St, Denver CO 80202",
-    birthday: "Dec 30",
-    notes: "Photographer."
+    id: "djawad",
+    firstName: "Djawad",
+    lastName: "",
+    avatar: "/icons/friends/djawad.jpg",
+    avatarBg: "bg-orange-100 dark:bg-orange-950/40",
+    gradient: "from-[#ff9f0a]/80 to-[#ff3b30]/80",
+    phone: "",
+    email: "",
+    workEmail: "",
+    address: "Algeria",
+    birthday: "",
+    notes: "Friend"
   },
   {
-    id: "mayuri",
-    firstName: "Mayuri",
-    lastName: "Patel",
-    avatar: "/icons/PngItem_4082636.png",
-    avatarBg: "bg-amber-100 dark:bg-amber-950/40",
-    gradient: "from-[#ffd60a]/80 to-[#ff9f0a]/80",
-    phone: "(919) 555-0144",
-    email: "mayuri.patel@icloud.com",
-    workEmail: "mpatel@trioceramics.com",
-    address: "432 Cedar Ln, Raleigh NC 27603",
-    birthday: "Oct 08",
-    notes: "Monstera layout planner."
+    id: "islem",
+    firstName: "Islem",
+    lastName: "",
+    avatar: "/icons/friends/islem.jpg",
+    avatarBg: "bg-indigo-100 dark:bg-indigo-950/40",
+    gradient: "from-[#64d2ff]/80 to-[#5e5ce6]/80",
+    phone: "",
+    email: "",
+    workEmail: "",
+    address: "Algeria",
+    birthday: "",
+    notes: "Friend"
   }
 ];
 
@@ -195,11 +153,16 @@ export default function ContactsApp({ windowId }) {
   const isDarkMode = useAppStore((s) => s.isDarkMode);
   
   const [contacts, setContacts] = useState(() => {
+    if (!localStorage.getItem("os_contacts_friends_v1")) {
+      localStorage.setItem("os_contacts", JSON.stringify(defaultContacts));
+      localStorage.setItem("os_contacts_friends_v1", "true");
+      return defaultContacts;
+    }
     const saved = localStorage.getItem("os_contacts");
     return saved ? JSON.parse(saved) : defaultContacts;
   });
 
-  const [selectedId, setSelectedId] = useState("graham");
+  const [selectedId, setSelectedId] = useState("abdelkader");
   const [searchQuery, setSearchQuery] = useState("");
   const [isSidebarOpen, setIsSidebarOpen] = useState(true);
 
@@ -230,9 +193,9 @@ export default function ContactsApp({ windowId }) {
            c.email.toLowerCase().includes(searchQuery.toLowerCase());
   });
 
-  // Group filtered contacts by last name's first letter alphabetically
+  // Group filtered contacts by first name's first letter alphabetically
   const groupedContacts = filteredContacts.reduce((groups, contact) => {
-    const firstLetter = (contact.lastName || "Unknown").charAt(0).toUpperCase();
+    const firstLetter = (contact.firstName || contact.lastName || "#").charAt(0).toUpperCase();
     if (!groups[firstLetter]) {
       groups[firstLetter] = [];
     }
@@ -243,7 +206,9 @@ export default function ContactsApp({ windowId }) {
   // Sort groups and items alphabetically
   const sortedKeys = Object.keys(groupedContacts).sort();
   sortedKeys.forEach(k => {
-    groupedContacts[k].sort((a, b) => a.lastName.localeCompare(b.lastName));
+    groupedContacts[k].sort((a, b) =>
+      `${a.firstName} ${a.lastName}`.localeCompare(`${b.firstName} ${b.lastName}`)
+    );
   });
 
   const activeContact = contacts.find(c => c.id === selectedId) || contacts[0];
@@ -379,8 +344,8 @@ export default function ContactsApp({ windowId }) {
                             : isDarkMode ? "hover:bg-white/5 text-gray-300" : "hover:bg-black/[0.03] text-gray-700"
                         }`}
                       >
-                        <div className={`w-8 h-8 rounded-full overflow-hidden flex items-center justify-center shrink-0 shadow-3xs p-0.5 ${resolveAvatarBg(contact)}`}>
-                          <img src={contact.avatar} alt="" className="w-full h-full object-contain" />
+                        <div className={`w-8 h-8 rounded-full overflow-hidden flex items-center justify-center shrink-0 shadow-3xs ${resolveAvatarBg(contact)}`}>
+                          <img src={contact.avatar} alt={contact.firstName} className="w-full h-full object-cover" />
                         </div>
                         <span className={`text-[13px] truncate ${isSelected ? "text-white" : isDarkMode ? "text-white" : "text-gray-900"}`}>
                           {contact.firstName} <span className="font-semibold">{contact.lastName}</span>
@@ -481,8 +446,8 @@ export default function ContactsApp({ windowId }) {
             >
               {/* Top Section Profile name & Memoji */}
               <div className="z-10 flex flex-col items-center pt-6 shrink-0">
-                <div className="w-28 h-28 rounded-full overflow-hidden flex items-center justify-center p-1.5 shadow-2xl mb-4 bg-black/5 dark:bg-white/20 backdrop-blur-md">
-                  <img src={activeContact.avatar} alt="" className="w-full h-full object-contain" />
+                <div className="w-28 h-28 rounded-full overflow-hidden flex items-center justify-center shadow-2xl mb-4 bg-black/5 dark:bg-white/20 ring-2 ring-white/40">
+                  <img src={activeContact.avatar} alt={activeContact.firstName} className="w-full h-full object-cover" />
                 </div>
                 
                 <h1 className="text-slate-800 dark:text-white text-[32px] font-bold tracking-wide text-center drop-shadow-md select-text mb-4">
@@ -511,8 +476,8 @@ export default function ContactsApp({ windowId }) {
                 {/* Poster Navigation bar */}
                 <div className="w-full bg-black/5 dark:bg-white/10 border border-black/5 dark:border-white/15 backdrop-blur-md rounded-2xl px-4 py-2.5 flex items-center justify-between shadow-sm cursor-pointer hover:bg-black/10 dark:hover:bg-white/20 transition text-slate-800 dark:text-white">
                   <div className="flex items-center gap-3">
-                    <div className="w-6 h-6 rounded-full overflow-hidden border border-black/10 dark:border-white/30 bg-black/10 flex items-center justify-center p-0.5">
-                      <img src={activeContact.avatar} alt="" className="w-full h-full object-contain" />
+                    <div className="w-6 h-6 rounded-full overflow-hidden border border-black/10 dark:border-white/30 bg-black/10 flex items-center justify-center">
+                      <img src={activeContact.avatar} alt={activeContact.firstName} className="w-full h-full object-cover" />
                     </div>
                     <span className="text-[12px] font-semibold">Contact Photo & Poster</span>
                   </div>

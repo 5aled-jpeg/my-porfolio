@@ -842,9 +842,9 @@ function drawMessagesApp(ctx, w, h) {
   ctx.fillText("Search", 24, 64);
 
   const convs = [
-    { name: "Orkun", text: "That sounds awesome!", time: "11:42 AM", active: true },
-    { name: "Design Team", text: "Khaled: Updated the 3D model", time: "10:15 AM" },
-    { name: "Sarah", text: "Are we meeting tomorrow?", time: "Yesterday" },
+    { name: "Abdelkader", text: "Hey Khaled!", time: "Just Now", active: true },
+    { name: "Abdou", text: "What's up bro", time: "10:15 AM" },
+    { name: "Samia", text: "See you soon!", time: "Yesterday" },
   ];
 
   convs.forEach((c, idx) => {

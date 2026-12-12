@@ -5,7 +5,7 @@ import Desktop from "./layouts/DesktopWindow";
 import { useAppStore } from "./store/Appstore";
 import { playMacStartupChime } from "./utils/sound";
 
-const INACTIVITY_TIMEOUT = 60 * 1000; // 1 minute in milliseconds
+const INACTIVITY_TIMEOUT = 10 * 60 * 1000; // 10 minutes in milliseconds
 
 export default function App() {
   const [stage, setStage] = useState("power");
@@ -28,13 +28,13 @@ export default function App() {
       localStorage.setItem("lock_password", "");
     }
 
-    localStorage.setItem("lock_profile_photo", "/icons/khaled-avatar.png");
+    localStorage.setItem("lock_profile_photo", "/icons/khaled-memoji.jpg");
     localStorage.setItem("lock_profile_bg", "transparent");
 
-    if (!localStorage.getItem("desktop_wallpaper_preset_v5")) {
-      localStorage.setItem("desktop_wallpaper", "/Wallpaper/FGrad_Feb21_Mac.png");
-      localStorage.setItem("lockscreen_wallpaper", "/Wallpaper/FGrad_Feb21_Mac.png");
-      localStorage.setItem("desktop_wallpaper_preset_v5", "true");
+    if (!localStorage.getItem("desktop_wallpaper_preset_v6")) {
+      localStorage.setItem("desktop_wallpaper", "/Wallpaper/midnight-waves.jpg");
+      localStorage.setItem("lockscreen_wallpaper", "/Wallpaper/midnight-waves.jpg");
+      localStorage.setItem("desktop_wallpaper_preset_v6", "true");
     }
   }, []);
 
@@ -60,7 +60,7 @@ export default function App() {
     }
   }, [stage]);
   
-  // Activity listeners for 1-minute auto-lock
+  // Activity listeners for 10-minute auto-lock
   useEffect(() => {
     if (stage !== "desktop") {
       if (inactivityTimerRef.current) {

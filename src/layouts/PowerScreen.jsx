@@ -19,8 +19,9 @@ import Settings from "../app/Settings";
 import Trash from "../app/Trash";
 
 const CRITICAL_IMAGES = [
+  "/Wallpaper/midnight-waves.jpg",
   "/Wallpaper/FGrad_Feb21_Mac.png",
-  "/icons/khaled-avatar.png",
+  "/icons/khaled-memoji.jpg",
   "/Wallpaper/GoldenGate_6k.png",
   "/Wallpaper/Golden_Dark_6k.png",
   "/icons/apple.png",

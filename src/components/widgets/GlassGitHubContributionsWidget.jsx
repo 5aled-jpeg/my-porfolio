@@ -230,7 +230,7 @@ export default function GlassGitHubContributionsWidget({
 
   return (
     <div
-      className={`relative w-[590px] max-w-[95vw] min-h-[225px] p-5 text-white select-none shrink-0 pointer-events-auto overflow-hidden transition-all duration-300 rounded-3xl border shadow-[0_20px_50px_rgba(0,0,0,0.6),inset_0_1px_1.5px_rgba(255,255,255,0.15)] flex flex-col justify-between ${
+      className={`relative w-[590px] min-h-[225px] p-5 text-white select-none shrink-0 pointer-events-auto overflow-hidden transition-all duration-300 rounded-3xl border shadow-[0_20px_50px_rgba(0,0,0,0.6),inset_0_1px_1.5px_rgba(255,255,255,0.15)] flex flex-col justify-between ${
         isDarkMode
           ? "bg-[#0c0d10]/85 border-white/10"
           : "bg-[#0c0d10]/75 border-white/15"

@@ -265,9 +265,13 @@ export default function AppWindow({ window: win }) {
               }}
               transition={{ duration: 0.18, ease: [0.16, 1, 0.3, 1] }}
               className={`flex flex-col overflow-hidden ${
-                win.maximized ? "rounded-none" : "rounded-xl"
+                win.maximized ? "rounded-none" : win.appId === "Music" ? "rounded-2xl" : "rounded-xl"
               } ${
-                win.appId === "Launchpad"
+                win.appId === "Music"
+                  ? isDarkMode
+                    ? "backdrop-blur-xl bg-black/25 border border-white/18 text-white shadow-[0_24px_70px_rgba(0,0,0,0.5)]"
+                    : "backdrop-blur-xl bg-white/20 border border-white/40 text-gray-900 shadow-[0_24px_60px_rgba(0,0,0,0.2)]"
+                  : win.appId === "Launchpad"
                   ? isDarkMode
                     ? "backdrop-blur-3xl bg-[#1e1e1e]/45 border border-white/10 text-white shadow-2xl"
                     : "backdrop-blur-3xl bg-white/65 border border-black/10 text-gray-900 shadow-2xl"
@@ -279,7 +283,7 @@ export default function AppWindow({ window: win }) {
                     ? isDarkMode
                       ? "bg-[#1e1e1e] text-white"
                       : "bg-white text-gray-900 shadow-2xl"
-                  : win.appId === "Photos" || win.appId === "Music" || win.appId === "Notes" || win.appId === "Finder" || win.appId === "TextEdit" || win.appId === "PDFViewer" || win.appId === "Trash" || win.appId === "Messages" || win.appId === "Mail" || win.appId === "Maps" || win.appId === "Phone" || win.appId === "Calendar" || win.appId === "Contacts" || win.appId === "Reminders"
+                  : win.appId === "Photos" || win.appId === "Notes" || win.appId === "Finder" || win.appId === "TextEdit" || win.appId === "PDFViewer" || win.appId === "Trash" || win.appId === "Messages" || win.appId === "Mail" || win.appId === "Maps" || win.appId === "Phone" || win.appId === "Calendar" || win.appId === "Contacts" || win.appId === "Reminders"
                     ? isDarkMode
                       ? "bg-[#1e1e1e] text-white border border-white/10"
                       : "bg-white text-gray-900 border border-black/10 shadow-2xl"

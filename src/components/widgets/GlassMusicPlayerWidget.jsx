@@ -8,6 +8,12 @@ import React, {
   useState,
 } from 'react';
 import { songs } from '../../constants/songs';
+import {
+  useAppStore,
+  audioInstance,
+  getSharedFrequencyData,
+  getSharedBandEnergy,
+} from '../../store/Appstore';
 import './GlassMusicPlayerWidget.css';
 
 /* ------------------------------------------------------------- useRafLoop */
@@ -187,148 +193,70 @@ function reducer(state, action) {
 }
 
 function useAudioPlayer(tracks) {
-  const audioRef = useRef(null);
-  const [currentTime, setCurrentTime] = useState(0);
-  const [duration, setDuration] = useState(0);
+  const currentIndex = useAppStore((s) => s.currentTrackIndex);
+  const isPlaying = useAppStore((s) => s.isAudioPlaying);
+  const currentTime = useAppStore((s) => s.audioCurrentTime);
+  const duration = useAppStore((s) => s.audioDuration);
+  const shuffled = useAppStore((s) => s.isShuffle);
+  const loopMode = useAppStore((s) => s.loopMode);
+  const direction = useAppStore((s) => s.trackDirection);
 
-  const [state, dispatch] = useReducer(reducer, {
-    currentIndex: 0,
-    order: Array.from({ length: tracks.length }, (_, i) => i),
-    shuffled: false,
-    loopMode: 'off',
-    isPlaying: false,
-    direction: null,
-  });
+  const toggleAudio = useAppStore((s) => s.toggleAudio);
+  const nextTrackStore = useAppStore((s) => s.nextTrack);
+  const prevTrackStore = useAppStore((s) => s.prevTrack);
+  const seekAudio = useAppStore((s) => s.seekAudio);
+  const toggleShuffleStore = useAppStore((s) => s.toggleShuffle);
+  const cycleLoopStore = useAppStore((s) => s.cycleLoopMode);
 
-  const { getFrequencyData, getBandEnergy } = useAudioAnalyser(audioRef);
   const playTransitionSound = useTransitionSound();
+  const prevIdxRef = useRef(currentIndex);
 
-  const loadTrack = useCallback(
-    (index, autoplay, direction) => {
-      const audio = audioRef.current;
-      if (!audio || !tracks[index]) return;
-      const bassEnergy = getBandEnergy(0, 4);
+  useEffect(() => {
+    if (prevIdxRef.current !== currentIndex) {
+      prevIdxRef.current = currentIndex;
+      const bassEnergy = getSharedBandEnergy(0, 4);
       playTransitionSound(bassEnergy);
-      dispatch({ type: 'SET_TRACK', index, direction });
-      audio.src = tracks[index].src;
-      audio.load();
-      if (autoplay) audio.play().catch(() => {});
+    }
+  }, [currentIndex, playTransitionSound]);
+
+  const seek = useCallback(
+    (pct) => {
+      const dur = audioInstance.duration || duration || 0;
+      if (!dur) return;
+      seekAudio(pct * dur);
     },
-    [tracks, playTransitionSound, getBandEnergy]
+    [duration, seekAudio]
   );
 
-  const toggle = useCallback(() => {
-    const audio = audioRef.current;
-    if (!audio) return;
-    if (audio.paused) {
-      audio.play().catch(() => {});
-    } else {
-      audio.pause();
-    }
+  const getFrequencyData = useCallback(() => {
+    return getSharedFrequencyData();
   }, []);
 
-  const next = useCallback(() => {
-    const audio = audioRef.current;
-    if (!audio) return;
-    const pos = state.order.indexOf(state.currentIndex);
-    const np = pos + 1;
-    if (np >= state.order.length) {
-      if (state.loopMode === 'all') {
-        loadTrack(state.order[0], !audio.paused, 'next');
-      } else {
-        audio.pause();
-        audio.currentTime = 0;
-      }
-      return;
-    }
-    loadTrack(state.order[np], !audio.paused, 'next');
-  }, [state.order, state.currentIndex, state.loopMode, loadTrack]);
+  const state = useMemo(
+    () => ({
+      currentIndex,
+      shuffled,
+      loopMode,
+      isPlaying,
+      direction,
+    }),
+    [currentIndex, shuffled, loopMode, isPlaying, direction]
+  );
 
-  const prev = useCallback(() => {
-    const audio = audioRef.current;
-    if (!audio) return;
-    if (audio.currentTime > 3) {
-      audio.currentTime = 0;
-      return;
-    }
-    const pos = state.order.indexOf(state.currentIndex);
-    const pp = pos - 1;
-    if (pp < 0) {
-      if (state.loopMode === 'all') {
-        loadTrack(state.order[state.order.length - 1], !audio.paused, 'prev');
-      } else {
-        audio.currentTime = 0;
-      }
-      return;
-    }
-    loadTrack(state.order[pp], !audio.paused, 'prev');
-  }, [state.order, state.currentIndex, state.loopMode, loadTrack]);
-
-  const seek = useCallback((pct) => {
-    const audio = audioRef.current;
-    if (!audio || !audio.duration) return;
-    audio.currentTime = pct * audio.duration;
-  }, []);
-
-  const toggleShuffle = useCallback(() => {
-    dispatch({ type: 'TOGGLE_SHUFFLE', trackCount: tracks.length });
-  }, [tracks.length]);
-
-  const cycleLoop = useCallback(() => {
-    dispatch({ type: 'CYCLE_LOOP' });
-  }, []);
-
-  useEffect(() => {
-    const audio = audioRef.current;
-    if (!audio) return;
-    const onPlay = () => dispatch({ type: 'PLAY' });
-    const onPause = () => dispatch({ type: 'PAUSE' });
-    const onLoadedMetadata = () => setDuration(audio.duration || 0);
-    const onTimeUpdate = () => {
-      setCurrentTime(audio.currentTime || 0);
-      if (audio.duration) setDuration(audio.duration);
-    };
-    const onEnded = () => {
-      if (state.loopMode === 'one') {
-        audio.currentTime = 0;
-        audio.play().catch(() => {});
-      } else {
-        next();
-      }
-    };
-    audio.addEventListener('play', onPlay);
-    audio.addEventListener('pause', onPause);
-    audio.addEventListener('loadedmetadata', onLoadedMetadata);
-    audio.addEventListener('timeupdate', onTimeUpdate);
-    audio.addEventListener('ended', onEnded);
-    return () => {
-      audio.removeEventListener('play', onPlay);
-      audio.removeEventListener('pause', onPause);
-      audio.removeEventListener('loadedmetadata', onLoadedMetadata);
-      audio.removeEventListener('timeupdate', onTimeUpdate);
-      audio.removeEventListener('ended', onEnded);
-    };
-  }, [state.loopMode, next]);
-
-  useEffect(() => {
-    const audio = audioRef.current;
-    if (!audio || !tracks.length) return;
-    audio.src = tracks[0].src;
-    audio.load();
-  }, [tracks]);
+  const audioRef = useMemo(() => ({ current: audioInstance }), []);
 
   return {
     audioRef,
     state,
     currentTime,
     duration,
-    currentTrack: tracks[state.currentIndex] || tracks[0],
-    toggle,
-    next,
-    prev,
+    currentTrack: tracks[currentIndex] || tracks[0],
+    toggle: toggleAudio,
+    next: () => nextTrackStore(),
+    prev: () => prevTrackStore(),
     seek,
-    toggleShuffle,
-    cycleLoop,
+    toggleShuffle: toggleShuffleStore,
+    cycleLoop: cycleLoopStore,
     getFrequencyData,
   };
 }
@@ -767,20 +695,12 @@ function Controls({
 
 /* ----------------------------------------------------- Default Tracks */
 
-const defaultFormattedTracks = [
-  ...songs.slice(3).map((s) => ({
-    title: s.title,
-    artist: s.artist,
-    cover: s.img,
-    src: s.src,
-  })),
-  ...songs.slice(0, 3).map((s) => ({
-    title: s.title,
-    artist: s.artist,
-    cover: s.img,
-    src: s.src,
-  })),
-];
+const defaultFormattedTracks = songs.map((s) => ({
+  title: s.title,
+  artist: s.artist,
+  cover: s.img,
+  src: s.src,
+}));
 
 /* ----------------------------------------------------- MusicPlayer Component */
 
@@ -790,9 +710,9 @@ export default function GlassMusicPlayerWidget({ tracks = defaultFormattedTracks
   const [isZoomed, setIsZoomed] = useState(false);
 
   const [layers, setLayers] = useState(() => [
-    { id: 0, track: activeTracks[0], dir: null },
+    { id: 0, track: activeTracks[player.state.currentIndex] || activeTracks[0], dir: null },
   ]);
-  const lastIndex = useRef(0);
+  const lastIndex = useRef(player.state.currentIndex);
   const idRef = useRef(1);
 
   useEffect(() => {
@@ -800,8 +720,8 @@ export default function GlassMusicPlayerWidget({ tracks = defaultFormattedTracks
     lastIndex.current = player.state.currentIndex;
     const id = idRef.current++;
     setLayers((prev) => [
-      ...prev,
-      { id, track: player.currentTrack, dir: player.state.direction },
+      ...prev.slice(-1),
+      { id, track: player.currentTrack, dir: player.state.direction || 'next' },
     ]);
     const t = setTimeout(() => {
       setLayers((prev) => prev.filter((l) => l.id === id));
@@ -856,11 +776,6 @@ export default function GlassMusicPlayerWidget({ tracks = defaultFormattedTracks
         }
       }}
     >
-      <audio
-        ref={player.audioRef}
-        preload="metadata"
-        crossOrigin={crossOrigin}
-      />
       <Disc
         layers={layers}
         isPlaying={player.state.isPlaying}

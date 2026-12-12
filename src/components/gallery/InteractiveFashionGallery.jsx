@@ -1,13 +1,11 @@
 import React, { useEffect, useRef, useState, useCallback } from "react";
 import { gsap } from "gsap";
-import { Draggable } from "gsap/Draggable";
-import { InertiaPlugin } from "gsap/InertiaPlugin";
 import { Flip } from "gsap/Flip";
 import "./InteractiveFashionGallery.css";
 
-// Register GSAP plugins safely
+// Register GSAP Flip plugin safely
 if (typeof window !== "undefined") {
-  gsap.registerPlugin(Draggable, InertiaPlugin, Flip);
+  gsap.registerPlugin(Flip);
 }
 
 // 24 Authentic macOS Wallpapers with High-DPI Thumbnails
@@ -215,15 +213,13 @@ export default function InteractiveFashionGallery({ onSelectImage }) {
   const closeButtonRef = useRef(null);
   const controlsRef = useRef(null);
 
-  const [currentZoom, setCurrentZoom] = useState(0.6);
-  const [zoomPercentage, setZoomPercentage] = useState(60);
+  const [currentZoom, setCurrentZoom] = useState(0.35);
+  const [zoomPercentage, setZoomPercentage] = useState(35);
   const [selectedPhoto, setSelectedPhoto] = useState(null);
   const [isZoomActive, setIsZoomActive] = useState(false);
   const [toastText, setToastText] = useState("");
 
-  const draggableRef = useRef(null);
   const gridInitializedRef = useRef(false);
-  const dragDistanceRef = useRef(0);
 
   const zoomStateRef = useRef({
     isActive: false,
@@ -238,7 +234,7 @@ export default function InteractiveFashionGallery({ onSelectImage }) {
     baseGap: 24,
     rows: 4,
     cols: 6,
-    currentZoom: 0.6,
+    currentZoom: 0.35,
     currentGap: 28,
   });
 
@@ -302,23 +298,6 @@ export default function InteractiveFashionGallery({ onSelectImage }) {
     };
   }, []);
 
-  // Generous pan bounds so the canvas can ALWAYS be dragged in every direction
-  const calculateBounds = useCallback(() => {
-    const container = containerRef.current;
-    const cw = container?.clientWidth || 800;
-    const ch = container?.clientHeight || 520;
-    const dims = calculateGridDimensions();
-    const marginX = Math.max(cw * 0.45, 300);
-    const marginY = Math.max(ch * 0.45, 250);
-
-    return {
-      minX: Math.min(-marginX, cw - dims.scaledWidth - marginX),
-      maxX: Math.max(cw * 0.4, marginX),
-      minY: Math.min(-marginY, ch - dims.scaledHeight - marginY),
-      maxY: Math.max(ch * 0.4, marginY),
-    };
-  }, [calculateGridDimensions]);
-
   // Create lightweight scaling overlay for 60fps Flip fit animation
   const createScalingOverlay = (sourceImg) => {
     const overlay = document.createElement("div");
@@ -352,7 +331,6 @@ export default function InteractiveFashionGallery({ onSelectImage }) {
     setSelectedPhoto(itemData.photo);
     setIsZoomActive(true);
 
-    if (draggableRef.current) draggableRef.current.disable();
     containerRef.current?.classList.add("zoom-mode");
 
     const splitContainer = splitScreenRef.current;
@@ -450,7 +428,6 @@ export default function InteractiveFashionGallery({ onSelectImage }) {
           zoomState.scalingOverlay = null;
         }
         containerRef.current?.classList.remove("zoom-mode");
-        if (draggableRef.current) draggableRef.current.enable();
         zoomState.isActive = false;
         zoomState.selectedItem = null;
         setIsZoomActive(false);
@@ -486,13 +463,8 @@ export default function InteractiveFashionGallery({ onSelectImage }) {
       x: centerX,
       y: centerY,
       ease: "power2.out",
-      onComplete: () => {
-        if (draggableRef.current) {
-          draggableRef.current.applyBounds(calculateBounds());
-        }
-      },
     });
-  }, [calculateGridDimensions, calculateBounds, exitZoomMode]);
+  }, [calculateGridDimensions, exitZoomMode]);
 
   // Auto-fit to screen
   const autoFitZoom = useCallback(() => {
@@ -507,7 +479,7 @@ export default function InteractiveFashionGallery({ onSelectImage }) {
     setZoom(Number(fitScale.toFixed(2)));
   }, [calculateGridDimensions, setZoom]);
 
-  // Initialize Canvas Grid & GSAP Draggable (Runs ONCE on mount)
+  // Initialize Canvas Grid (Runs ONCE on mount)
   useEffect(() => {
     if (gridInitializedRef.current) return;
     gridInitializedRef.current = true;
@@ -546,9 +518,7 @@ export default function InteractiveFashionGallery({ onSelectImage }) {
 
       const itemData = { element: item, img, photo, index: idx };
 
-      // Distinguish click from canvas pan
-      item.addEventListener("click", (e) => {
-        if (dragDistanceRef.current > 6) return;
+      item.addEventListener("click", () => {
         enterZoomMode(itemData);
       });
 
@@ -560,45 +530,31 @@ export default function InteractiveFashionGallery({ onSelectImage }) {
     grid.style.width = `${totalWidth}px`;
     grid.style.height = `${totalHeight}px`;
 
-    // Center wrapper initially
-    const initialZoom = configRef.current.currentZoom;
-    const centerX = (cw - totalWidth * initialZoom) / 2;
-    const centerY = (ch - totalHeight * initialZoom) / 2;
+    // Center wrapper initially at zoomed-out view
+    const centerWrapper = (width, height, animate = false) => {
+      const zoom = configRef.current.currentZoom;
+      const centerX = (width - totalWidth * zoom) / 2;
+      const centerY = (height - totalHeight * zoom) / 2;
+      if (animate) {
+        gsap.to(wrapper, {
+          duration: 0.25,
+          x: centerX,
+          y: centerY,
+          scale: zoom,
+          ease: "power2.out",
+        });
+      } else {
+        gsap.set(wrapper, {
+          x: centerX,
+          y: centerY,
+          scale: zoom,
+        });
+      }
+    };
 
-    gsap.set(wrapper, {
-      x: centerX,
-      y: centerY,
-      scale: initialZoom,
-    });
+    centerWrapper(cw, ch, false);
 
-    // Native GSAP Draggable with free inertia panning
-    draggableRef.current = Draggable.create(wrapper, {
-      type: "x,y",
-      bounds: calculateBounds(),
-      inertia: true,
-      edgeResistance: 0.7,
-      dragResistance: 0.05,
-      cursor: "grab",
-      activeCursor: "grabbing",
-      dragClickables: false,
-      onPress: function () {
-        dragDistanceRef.current = 0;
-      },
-      onDragStart: function () {
-        containerRef.current?.classList.add("dragging");
-      },
-      onDrag: function () {
-        dragDistanceRef.current += Math.abs(this.deltaX) + Math.abs(this.deltaY);
-      },
-      onDragEnd: function () {
-        containerRef.current?.classList.remove("dragging");
-        setTimeout(() => {
-          dragDistanceRef.current = 0;
-        }, 60);
-      },
-    })[0];
-
-    // Debounced Resize Observer
+    // Debounced Resize Observer to keep grid centered when window resizes
     let resizeTimer = null;
     let lastCw = container.clientWidth;
     let lastCh = container.clientHeight;
@@ -612,10 +568,8 @@ export default function InteractiveFashionGallery({ onSelectImage }) {
           lastCh = newCh;
           clearTimeout(resizeTimer);
           resizeTimer = setTimeout(() => {
-            if (draggableRef.current) {
-              draggableRef.current.applyBounds(calculateBounds());
-            }
-          }, 150);
+            centerWrapper(newCw, newCh, true);
+          }, 100);
         }
       }
     });
@@ -646,22 +600,12 @@ export default function InteractiveFashionGallery({ onSelectImage }) {
     };
     window.addEventListener("keydown", handleKeyDown);
 
-    // Tab visibility re-sync
-    const handleVis = () => {
-      if (!document.hidden && draggableRef.current) {
-        draggableRef.current.applyBounds(calculateBounds());
-      }
-    };
-    document.addEventListener("visibilitychange", handleVis);
-
     return () => {
       ro.disconnect();
       clearTimeout(resizeTimer);
       window.removeEventListener("keydown", handleKeyDown);
-      document.removeEventListener("visibilitychange", handleVis);
-      if (draggableRef.current) draggableRef.current.kill();
     };
-  }, [calculateBounds, enterZoomMode, exitZoomMode, setZoom, autoFitZoom]);
+  }, [enterZoomMode, exitZoomMode, setZoom, autoFitZoom]);
 
   return (
     <div className={`ifg-root ${isZoomActive ? "zoom-mode" : ""}`} ref={containerRef}>
