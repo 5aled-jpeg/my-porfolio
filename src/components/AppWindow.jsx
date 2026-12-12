@@ -28,10 +28,24 @@ export default function AppWindow({ window: win }) {
   const isPhone = win.appId === "Phone";
   const isContacts = win.appId === "Contacts";
   const isReminders = win.appId === "Reminders";
-  const initialWidth = isGenie ? Math.min(920, screenWidth * 0.78) : (isMaps || isFaceTime) ? screenWidth * 0.65 : (isMessages || isFinder || isPhone || isContacts || isReminders) ? screenWidth * 0.55 : isLaunchpad ? screenWidth * 0.45 : screenWidth * 0.7;
-  const initialHeight = isGenie ? Math.min(650, screenHeight * 0.8) : (isMessages || isFinder || isMaps || isFaceTime || isPhone || isContacts || isReminders) ? screenHeight * 0.72 : isLaunchpad ? screenHeight * 0.65 : screenHeight * 0.76;
-  const initialX = Math.max(50, (screenWidth - initialWidth) / 2);
-  const initialY = Math.max(40, (screenHeight - initialHeight) / 2 - 20);
+  const isCompactPortrait = screenWidth < 640 && screenHeight > screenWidth;
+  const isCompactLandscape = screenHeight < 520;
+  const desktopWidth = isGenie ? Math.min(920, screenWidth * 0.78) : (isMaps || isFaceTime) ? screenWidth * 0.65 : (isMessages || isFinder || isPhone || isContacts || isReminders) ? screenWidth * 0.55 : isLaunchpad ? screenWidth * 0.45 : screenWidth * 0.7;
+  const desktopHeight = isGenie ? Math.min(650, screenHeight * 0.8) : (isMessages || isFinder || isMaps || isFaceTime || isPhone || isContacts || isReminders) ? screenHeight * 0.72 : isLaunchpad ? screenHeight * 0.65 : screenHeight * 0.76;
+  const initialWidth = isCompactPortrait
+    ? Math.max(280, Math.min(screenWidth - 16, 420))
+    : isCompactLandscape
+      ? Math.max(300, Math.min(screenWidth - 32, 680))
+      : desktopWidth;
+  const initialHeight = isCompactPortrait
+    ? Math.max(260, Math.min(screenHeight - 96, 620))
+    : isCompactLandscape
+      ? Math.max(220, Math.min(screenHeight - 88, 330))
+      : desktopHeight;
+  const initialX = Math.max(8, Math.round((screenWidth - initialWidth) / 2));
+  const initialY = isCompactPortrait || isCompactLandscape
+    ? 32
+    : Math.max(36, Math.round((screenHeight - initialHeight) / 2 - 20));
 
   // Track current size and position
   const [windowState, setWindowState] = useState({
@@ -201,22 +215,23 @@ export default function AppWindow({ window: win }) {
         ref={rndRef}
         size={{ width: windowState.width, height: windowState.height }}
         position={{ x: windowState.x, y: windowState.y }}
-        minWidth={300}
+        minWidth={Math.min(280, Math.max(240, (globalThis.innerWidth || 360) - 16))}
         minHeight={200}
         dragHandleClassName="window-drag-handle"
+        cancel=".window-no-drag, [title='Close'], [title='Minimize'], [title='Maximize'], [title='Restore'], button, a, input, select, textarea"
         style={{ 
           zIndex: win.maximized ? 9999 : win.z,
         }}
         resizeHandleStyles={resizeHandleStyles}
         enableResizing={!win.maximized ? {
-          top: true,
+          top: !(isCompactPortrait || isCompactLandscape),
           right: true,
           bottom: true,
           left: true,
-          topRight: true,
+          topRight: !(isCompactPortrait || isCompactLandscape),
           bottomRight: true,
           bottomLeft: true,
-          topLeft: true,
+          topLeft: !(isCompactPortrait || isCompactLandscape),
         } : false}
         onDragStart={() => {
           setIsDragging(true);
@@ -225,7 +240,11 @@ export default function AppWindow({ window: win }) {
         onDragStop={(e, d) => {
           setIsDragging(false);
           if (!win.maximized) {
-            setWindowState(prev => ({ ...prev, x: d.x, y: d.y }));
+            const vw = globalThis.innerWidth || 1200;
+            const vh = globalThis.innerHeight || 800;
+            const clampedX = Math.max(-windowState.width + 80, Math.min(vw - 80, d.x));
+            const clampedY = Math.max(28, Math.min(vh - 64, d.y));
+            setWindowState(prev => ({ ...prev, x: clampedX, y: clampedY }));
           }
         }}
         onResizeStart={() => {

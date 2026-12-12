@@ -9,6 +9,37 @@
   font-family: "SF Pro", "SF Pro Text", "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif !important;
 }
 
+/* Mobile touch: prevent pull-to-refresh/scroll hijacking when dragging windows and enlarge traffic-light tap targets */
+html, body {
+  overscroll-behavior: none;
+}
+
+.window-drag-handle {
+  touch-action: none;
+  -webkit-user-select: none;
+  user-select: none;
+}
+
+.window-drag-handle [title="Close"],
+.window-drag-handle [title="Minimize"],
+.window-drag-handle [title="Maximize"],
+.window-drag-handle [title="Restore"] {
+  position: relative;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
+
+@media (pointer: coarse) {
+  .window-drag-handle [title="Close"]::after,
+  .window-drag-handle [title="Minimize"]::after,
+  .window-drag-handle [title="Maximize"]::after,
+  .window-drag-handle [title="Restore"]::after {
+    content: "";
+    position: absolute;
+    inset: -7px -4px;
+  }
+}
+
 /* Hide scrollbars globally for Notes app */
 .notes-no-scrollbar::-webkit-scrollbar {
   display: none;
