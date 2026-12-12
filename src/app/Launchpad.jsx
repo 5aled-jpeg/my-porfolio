@@ -123,11 +123,6 @@ export default function Launchpad({ windowId }) {
       icon: "https://s3-new.macosicons.com/macosicons/parse/low_res_Messages_macOS_Golden_Gate_ow94O6GAvP-2934473a5d.png",
     },
     {
-      appId: "Mail",
-      label: "Mail",
-      icon: "https://s3-new.macosicons.com/macosicons/parse/low_res_Mail_macOS_Golden_Gate_3BIjmD3GZM-ae5977fd03.png",
-    },
-    {
       appId: "Maps",
       label: "Maps",
       icon: "https://s3-new.macosicons.com/macosicons/parse/low_res_Maps_macOS_Golden_Gate_jOxvDFgSHw-b6ceac8cd4.png",
@@ -254,7 +249,7 @@ export default function Launchpad({ windowId }) {
       title: "Productivity",
       actionLabel: "Show All",
       actionLabelActive: "Collapse",
-      apps: getAppsByList(["Notes", "Reminders", "Calendar", "Mail", "Pages", "Numbers", "Keynote"]),
+      apps: getAppsByList(["Notes", "Reminders", "Calendar", "Pages", "Numbers", "Keynote"]),
     },
     {
       id: "creativity",

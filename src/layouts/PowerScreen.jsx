@@ -6,7 +6,6 @@ import { toCanvas } from "html-to-image";
 import { setAppSnapshot } from "../components/ui/GenieOverlay";
 import Finder from "../app/Finder";
 import { Safari } from "../app/Safari";
-import Mail from "../app/Mail";
 import Maps from "../app/Maps";
 import Phone from "../app/Phone";
 import Contacts from "../app/Contacts";
@@ -27,7 +26,6 @@ const CRITICAL_IMAGES = [
   "/icons/apple.png",
   "https://cdn.21st.dev/assets/mirror/99/9963f31f43cd77b0c28981ba7bac04db749a5749019f554d1afb75225a3e9151.png",
   "https://cdn.21st.dev/assets/mirror/d5/d558230225bb0dd1897db6c7cf0d03b29506eef8078fe25313c48cd8f72d05ad.png",
-  "https://cdn.21st.dev/assets/mirror/7b/7bb8671183d2a2bbb8a3858b1971cc5699ba0103673b011590d22f0fa309bb87.png",
   "https://s3-new.macosicons.com/macosicons/parse/low_res_Maps_macOS_Golden_Gate_jOxvDFgSHw-b6ceac8cd4.png",
   "https://s3-new.macosicons.com/macosicons/parse/low_res_Phone_macOS_Golden_Gate_NWKA493TFf-bffc4d8efc.png",
   "https://s3-new.macosicons.com/macosicons/parse/low_res_Contacts_macOS_Golden_Gate_oKWnz3UDu6-20ba74faaf.png",
@@ -43,7 +41,6 @@ const CRITICAL_IMAGES = [
 const BOOT_APPS = [
   { id: "finder", name: "Finder", comp: <Finder />, width: 840, height: 580, hasTitleBar: false },
   { id: "safari", name: "Safari", comp: <Safari />, width: 860, height: 580, hasTitleBar: false },
-  { id: "mail", name: "Mail", comp: <Mail />, width: 840, height: 580, hasTitleBar: false },
   { id: "maps", name: "Maps", comp: <Maps />, width: 840, height: 580, hasTitleBar: false },
   { id: "phone", name: "Phone", comp: <Phone />, width: 720, height: 520, hasTitleBar: false },
   { id: "contacts", name: "Contacts", comp: <Contacts />, width: 720, height: 520, hasTitleBar: false },

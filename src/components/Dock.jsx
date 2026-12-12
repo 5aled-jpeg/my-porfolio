@@ -9,7 +9,6 @@ import MacGallery from "../app/Gallary";
 import Blogs from "../app/Blogs/BlogsSection.jsx";
 import Finder from "../app/Finder";
 import Trash from "../app/Trash";
-import Mail from "../app/Mail";
 import CalendarApp from "../app/Calendar";
 import Terminal from "../app/Terminal";
 import Maps from "../app/Maps";
@@ -26,8 +25,6 @@ const renderAppComponent = (appId) => {
       return <Safari />;
     case "Messages":
       return <MessagesApp />;
-    case "Mail":
-      return <Mail />;
     case "Maps":
       return <Maps />;
     case "Phone":
@@ -102,12 +99,6 @@ export default function Dock() {
       name: 'Messages', 
       windowAppId: 'Messages',
       icon: 'https://s3-new.macosicons.com/macosicons/parse/low_res_Messages_macOS_Golden_Gate_ow94O6GAvP-2934473a5d.png' 
-    },
-    { 
-      id: 'mail', 
-      name: 'Mail', 
-      windowAppId: 'Mail',
-      icon: 'https://cdn.21st.dev/assets/mirror/7b/7bb8671183d2a2bbb8a3858b1971cc5699ba0103673b011590d22f0fa309bb87.png' 
     },
     { 
       id: 'maps', 
