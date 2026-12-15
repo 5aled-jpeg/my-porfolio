@@ -115,6 +115,8 @@ export default function CalendarApp({ windowId }) {
       duration: 30,
       guestName: guest.name || "",
       guestEmail: guest.email || "",
+      guestPhone: guest.phone || "",
+      guestLinkedin: guest.linkedin || "",
       note: guest.note || "",
       createdAt: new Date().toISOString(),
     };

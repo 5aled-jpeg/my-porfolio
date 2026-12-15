@@ -152,6 +152,8 @@ export function BookingCalendar({
   const [step, setStep] = useState("selecting"); // "selecting" | "details" | "confirmed"
   const [guestName, setGuestName] = useState("");
   const [guestEmail, setGuestEmail] = useState("");
+  const [guestPhone, setGuestPhone] = useState("");
+  const [guestLinkedin, setGuestLinkedin] = useState("");
   const [guestNote, setGuestNote] = useState("");
   const [submitting, setSubmitting] = useState(false);
   const [submitError, setSubmitError] = useState("");
@@ -291,10 +293,12 @@ export function BookingCalendar({
     if (!selectedDate || !selectedTime) return;
     const cleanName = guestName.trim();
     const cleanEmail = guestEmail.trim();
+    const cleanPhone = guestPhone.trim();
+    const cleanLinkedin = guestLinkedin.trim();
     const cleanNote = guestNote.trim();
 
-    if (!cleanName || !cleanEmail) {
-      setSubmitError("Please enter your name and email so Khaled can send your Google Meet link.");
+    if (!cleanName || !cleanEmail || !cleanPhone) {
+      setSubmitError("Please fill in your name, email, and phone / WhatsApp number.");
       return;
     }
 
@@ -324,6 +328,8 @@ export function BookingCalendar({
             _captcha: "false",
             Name: cleanName,
             Email: cleanEmail,
+            "Phone / WhatsApp": cleanPhone,
+            LinkedIn: cleanLinkedin || "Not provided",
             Platform: `${service} (${duration} min)`,
             Date: dateReadable,
             Time: `${timeReadable} (${tz})`,
@@ -340,6 +346,8 @@ export function BookingCalendar({
       onConfirm?.(selectedDate, selectedTime, {
         name: cleanName,
         email: cleanEmail,
+        phone: cleanPhone,
+        linkedin: cleanLinkedin,
         note: cleanNote,
       });
       setAnnouncement(
@@ -510,6 +518,12 @@ export function BookingCalendar({
                 </dt>
                 <dd className="font-medium truncate">{guestName}</dd>
               </div>
+              <div className="flex items-center justify-between gap-3">
+                <dt className={isDarkMode ? "text-white/50" : "text-black/50"}>
+                  Phone / WhatsApp
+                </dt>
+                <dd className="font-medium tabular-nums truncate">{guestPhone}</dd>
+              </div>
             </dl>
             <button
               type="button"
@@ -517,6 +531,8 @@ export function BookingCalendar({
                 setStep("selecting");
                 setGuestName("");
                 setGuestEmail("");
+                setGuestPhone("");
+                setGuestLinkedin("");
                 setGuestNote("");
                 setSubmitError("");
                 setAnnouncement("Ready for another booking.");
@@ -573,8 +589,8 @@ export function BookingCalendar({
               </div>
 
               {/* Visitor inputs */}
-              <div className="grid gap-3 sm:grid-cols-2">
-                <label className="flex flex-col gap-1.5 text-[12px] font-medium">
+              <div className="grid gap-2.5 sm:grid-cols-2">
+                <label className="flex flex-col gap-1 text-[12px] font-medium">
                   <span className={isDarkMode ? "text-white/75" : "text-black/75"}>
                     Your name *
                   </span>
@@ -585,7 +601,7 @@ export function BookingCalendar({
                     onChange={(e) => setGuestName(e.target.value)}
                     placeholder="Alex Carter"
                     className={cn(
-                      "rounded-lg border px-3 py-2 text-[13px] outline-none transition-colors select-text",
+                      "rounded-lg border px-3 py-1.5 text-[13px] outline-none transition-colors select-text",
                       isDarkMode
                         ? "border-white/12 bg-[#0E0E11] text-white placeholder:text-white/30 focus:border-white/40"
                         : "border-black/12 bg-white text-[#141416] placeholder:text-black/35 focus:border-black/40"
@@ -593,9 +609,9 @@ export function BookingCalendar({
                   />
                 </label>
 
-                <label className="flex flex-col gap-1.5 text-[12px] font-medium">
+                <label className="flex flex-col gap-1 text-[12px] font-medium">
                   <span className={isDarkMode ? "text-white/75" : "text-black/75"}>
-                    Your email (for Google Meet invite) *
+                    Your email (for Google Meet) *
                   </span>
                   <input
                     type="email"
@@ -604,7 +620,44 @@ export function BookingCalendar({
                     onChange={(e) => setGuestEmail(e.target.value)}
                     placeholder="alex@company.com"
                     className={cn(
-                      "rounded-lg border px-3 py-2 text-[13px] outline-none transition-colors select-text",
+                      "rounded-lg border px-3 py-1.5 text-[13px] outline-none transition-colors select-text",
+                      isDarkMode
+                        ? "border-white/12 bg-[#0E0E11] text-white placeholder:text-white/30 focus:border-white/40"
+                        : "border-black/12 bg-white text-[#141416] placeholder:text-black/35 focus:border-black/40"
+                    )}
+                  />
+                </label>
+
+                <label className="flex flex-col gap-1 text-[12px] font-medium">
+                  <span className={isDarkMode ? "text-white/75" : "text-black/75"}>
+                    Phone / WhatsApp *
+                  </span>
+                  <input
+                    type="tel"
+                    required
+                    value={guestPhone}
+                    onChange={(e) => setGuestPhone(e.target.value)}
+                    placeholder="+1 555 000 0000"
+                    className={cn(
+                      "rounded-lg border px-3 py-1.5 text-[13px] outline-none transition-colors select-text",
+                      isDarkMode
+                        ? "border-white/12 bg-[#0E0E11] text-white placeholder:text-white/30 focus:border-white/40"
+                        : "border-black/12 bg-white text-[#141416] placeholder:text-black/35 focus:border-black/40"
+                    )}
+                  />
+                </label>
+
+                <label className="flex flex-col gap-1 text-[12px] font-medium">
+                  <span className={isDarkMode ? "text-white/75" : "text-black/75"}>
+                    LinkedIn (optional)
+                  </span>
+                  <input
+                    type="text"
+                    value={guestLinkedin}
+                    onChange={(e) => setGuestLinkedin(e.target.value)}
+                    placeholder="linkedin.com/in/yourprofile"
+                    className={cn(
+                      "rounded-lg border px-3 py-1.5 text-[13px] outline-none transition-colors select-text",
                       isDarkMode
                         ? "border-white/12 bg-[#0E0E11] text-white placeholder:text-white/30 focus:border-white/40"
                         : "border-black/12 bg-white text-[#141416] placeholder:text-black/35 focus:border-black/40"
@@ -613,17 +666,17 @@ export function BookingCalendar({
                 </label>
               </div>
 
-              <label className="flex flex-col gap-1.5 text-[12px] font-medium">
+              <label className="flex flex-col gap-1 text-[12px] font-medium">
                 <span className={isDarkMode ? "text-white/75" : "text-black/75"}>
                   What would you like to talk about? (optional)
                 </span>
                 <textarea
-                  rows={3}
+                  rows={2}
                   value={guestNote}
                   onChange={(e) => setGuestNote(e.target.value)}
                   placeholder="Project inquiry, website redesign, collaboration..."
                   className={cn(
-                    "resize-none rounded-lg border px-3 py-2 text-[13px] outline-none transition-colors select-text",
+                    "resize-none rounded-lg border px-3 py-1.5 text-[13px] outline-none transition-colors select-text",
                     isDarkMode
                       ? "border-white/12 bg-[#0E0E11] text-white placeholder:text-white/30 focus:border-white/40"
                       : "border-black/12 bg-white text-[#141416] placeholder:text-black/35 focus:border-black/40"
