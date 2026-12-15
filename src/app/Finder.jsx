@@ -8,16 +8,14 @@ import Spotify from "./Spotify";
 import Settings from "./Settings";
 import MacGallery from "./Gallary";
 import { ensureSocialMediaFiles, SocialPlatformIcon } from "../constants/socials";
+import { FAVORITE_GAMES } from "../constants/games";
 import { useWindowCompact } from "../hooks/useWindowCompact";
 import {
   Clock,
-  Users,
   Download,
   Monitor,
   FileText,
-  Cloud,
-  Home,
-  HardDrive,
+  Gamepad2,
   ChevronLeft,
   ChevronRight,
   LayoutGrid,
@@ -125,7 +123,7 @@ const TrafficLights = ({ windowId }) => {
   );
 };
 
-export default function Finder({ initialPath = "/icloud", windowId, maximized, isDragging, isResizing }) {
+export default function Finder({ initialPath = "/desktop", windowId, maximized, isDragging, isResizing }) {
   const closeApp = useAppStore((s) => s.closeApp);
   const minimizeApp = useAppStore((s) => s.minimizeApp);
   const toggleMaximize = useAppStore((s) => s.toggleMaximize);
@@ -380,7 +378,8 @@ export default function Finder({ initialPath = "/icloud", windowId, maximized, i
 
   const scrubberRef = useRef(null);
   const finderRef = useRef(null);
-  const isCompact = useWindowCompact(finderRef, 620);
+  const isCompact = useWindowCompact(finderRef, 600);
+  const isTightToolbar = useWindowCompact(finderRef, 820);
   const [mobileSidebarOpen, setMobileSidebarOpen] = useState(false);
 
   // Sync to local storage with initial mount guard
@@ -553,15 +552,11 @@ export default function Finder({ initialPath = "/icloud", windowId, maximized, i
   }, []);
 
   const getPathDisplayName = (path) => {
-    if (path === "/icloud") return "iCloud Drive";
     if (path === "/downloads") return "Downloads";
     if (path === "/desktop") return "Desktop";
-    if (path === "/documents") return "Documents";
+    if (path === "/games") return "Favorite Games";
     if (path === "/recents") return "Recents";
-    if (path === "/shared") return "Shared";
     if (path === "/applications") return "Applications";
-    if (path === "/likhith-sp") return localStorage.getItem("lock_username") || "Khaled";
-    if (path === "/mac-hd") return "macOS 27";
 
     // Handle deep paths
     const parts = path.split("/").filter(Boolean);
@@ -570,20 +565,10 @@ export default function Finder({ initialPath = "/icloud", windowId, maximized, i
     const desktopFolder = desktopFolders.find(f => f.id === lastPart);
     if (desktopFolder) return desktopFolder.name;
 
-    const icloudFolder = icloudFiles.find(f => f.id === lastPart && f.type === "folder");
-    if (icloudFolder) return icloudFolder.name;
-
     return lastPart ? lastPart.charAt(0).toUpperCase() + lastPart.slice(1) : "Folder";
   };
 
   const getFilesForCurrentPath = () => {
-    if (currentPath === "/icloud") {
-      return icloudFiles.filter(file => !file.parentFolderId);
-    }
-    if (currentPath.startsWith("/icloud/")) {
-      const folderId = currentPath.split("/")[2];
-      return icloudFiles.filter(file => file.parentFolderId === folderId);
-    }
     if (currentPath === "/downloads") {
       return downloads;
     }
@@ -598,27 +583,11 @@ export default function Finder({ initialPath = "/icloud", windowId, maximized, i
     if (currentPath === "/applications") {
       return applicationsList;
     }
-    if (currentPath === "/mac-hd") {
-      return [
-        { id: "mac_hd_applications", name: "Applications", type: "folder", date: "2026-06-15T10:00:00Z" },
-        { id: "mac_hd_library", name: "Library", type: "folder", date: "2026-06-15T10:00:00Z" },
-        { id: "mac_hd_system", name: "System", type: "folder", date: "2026-06-15T10:00:00Z" },
-        { id: "mac_hd_users", name: "Users", type: "folder", date: "2026-06-15T10:00:00Z" }
-      ];
-    }
-    // Seed default blank or minimal folders for other structures
-    if (currentPath === "/documents") {
-      return documentsFiles;
-    }
-    if (currentPath === "/likhith-sp") {
-      return likhithFiles;
+    if (currentPath === "/games") {
+      return FAVORITE_GAMES;
     }
     if (currentPath === "/recents") {
-      // Return combination of recent files
-      return [...icloudFiles, ...downloads, ...documentsFiles].slice(0, 7);
-    }
-    if (currentPath === "/shared") {
-      return icloudFiles.filter(f => f.tag === "blue");
+      return [...FAVORITE_GAMES.slice(0, 6), ...downloads, ...desktopFiles].slice(0, 8);
     }
     return [];
   };
@@ -1048,6 +1017,20 @@ export default function Finder({ initialPath = "/icloud", windowId, maximized, i
     if (file.type === "social_link") {
       return <SocialPlatformIcon platform={file.platform} className={sizeClass} />;
     }
+    if (file.type === "game") {
+      return (
+        <div
+          className={`${sizeClass} rounded-[14px] overflow-hidden shadow-md ring-1 ring-black/15 dark:ring-white/15 shrink-0`}
+        >
+          <img
+            src={file.icon}
+            alt={file.name}
+            draggable={false}
+            className="w-full h-full object-cover"
+          />
+        </div>
+      );
+    }
     if (file.type === "app") {
       return (
         <img
@@ -1113,6 +1096,11 @@ export default function Finder({ initialPath = "/icloud", windowId, maximized, i
       handleOpenFolder(file);
     } else if (file.type === "social_link") {
       triggerSocialLink(file);
+    } else if (file.type === "game") {
+      if (file.url) {
+        window.open(file.url, "_blank", "noopener,noreferrer");
+        showToast(`Opening ${file.name}`, "success");
+      }
     } else if (file.type === "image" || file.type === "video") {
       setPreviewImage(file);
     } else if (file.type === "document") {
@@ -1192,17 +1180,6 @@ export default function Finder({ initialPath = "/icloud", windowId, maximized, i
               <Clock size={16} className={isDarkMode ? "text-gray-400" : "text-gray-500"} />
               <span>Recents</span>
             </button>
-            <button
-              onClick={() => navigateTo("/shared")}
-              className={`w-full flex items-center gap-2.5 px-2.5 py-1.5 rounded-lg text-[13px] font-medium transition-all ${
-                currentPath === "/shared" 
-                  ? (isDarkMode ? "bg-white/10 text-white" : "bg-black/10 text-black") 
-                  : (isDarkMode ? "text-[#D0D0D0] hover:bg-white/5" : "text-[#4A4A4A] hover:bg-black/5")
-              }`}
-            >
-              <Users size={16} className={isDarkMode ? "text-gray-400" : "text-gray-500"} />
-              <span>Shared</span>
-            </button>
           </div>
 
           {/* Favorites */}
@@ -1221,7 +1198,7 @@ export default function Finder({ initialPath = "/icloud", windowId, maximized, i
               >
                 <div className="w-4 h-4 flex items-center justify-center">
                   <img
-            src="https://s3-new.macosicons.com/macosicons/parse/App_Store__MacOS_Tahoe__ZTpqalXxE3_lowResPng-b755fc1237.png"
+                    src="https://s3-new.macosicons.com/macosicons/parse/App_Store__MacOS_Tahoe__ZTpqalXxE3_lowResPng-b755fc1237.png"
                     alt="Applications"
                     className="w-4 h-4 object-contain rounded"
                   />
@@ -1251,57 +1228,15 @@ export default function Finder({ initialPath = "/icloud", windowId, maximized, i
                 <span>Desktop</span>
               </button>
               <button
-                onClick={() => navigateTo("/documents")}
+                onClick={() => navigateTo("/games")}
                 className={`w-full flex items-center gap-2.5 px-2.5 py-1.5 rounded-lg text-[13px] font-medium transition-all ${
-                  currentPath === "/documents" 
+                  currentPath === "/games" 
                     ? (isDarkMode ? "bg-white/10 text-white" : "bg-black/10 text-black") 
                     : (isDarkMode ? "text-[#D0D0D0] hover:bg-white/5" : "text-[#4A4A4A] hover:bg-black/5")
                 }`}
               >
-                <FileText size={16} className={isDarkMode ? "text-gray-400" : "text-gray-500"} />
-                <span>Documents</span>
-              </button>
-            </div>
-          </div>
-
-          {/* Locations */}
-          <div>
-            <div className="px-2.5 py-1 text-[11px] font-bold text-gray-400 uppercase tracking-wide">
-              Locations
-            </div>
-            <div className="mt-1 space-y-0.5">
-              <button
-                onClick={() => navigateTo("/icloud")}
-                className={`w-full flex items-center gap-2.5 px-2.5 py-1.5 rounded-lg text-[13px] font-medium transition-all ${
-                  currentPath === "/icloud" 
-                    ? (isDarkMode ? "bg-white/10 text-white" : "bg-black/10 text-black") 
-                    : (isDarkMode ? "text-[#D0D0D0] hover:bg-white/5" : "text-[#4A4A4A] hover:bg-black/5")
-                }`}
-              >
-                <Cloud size={16} className="text-blue-500" />
-                <span>iCloud Drive</span>
-              </button>
-              <button
-                onClick={() => navigateTo("/likhith-sp")}
-                className={`w-full flex items-center gap-2.5 px-2.5 py-1.5 rounded-lg text-[13px] font-medium transition-all ${
-                  currentPath === "/likhith-sp" 
-                    ? (isDarkMode ? "bg-white/10 text-white" : "bg-black/10 text-black") 
-                    : (isDarkMode ? "text-[#D0D0D0] hover:bg-white/5" : "text-[#4A4A4A] hover:bg-black/5")
-                }`}
-              >
-                <Home size={16} className={isDarkMode ? "text-gray-400" : "text-gray-500"} />
-                <span>{localStorage.getItem("lock_username") || "Khaled"}</span>
-              </button>
-              <button
-                onClick={() => navigateTo("/mac-hd")}
-                className={`w-full flex items-center gap-2.5 px-2.5 py-1.5 rounded-lg text-[13px] font-medium transition-all ${
-                  currentPath === "/mac-hd" 
-                    ? (isDarkMode ? "bg-white/10 text-white" : "bg-black/10 text-black") 
-                    : (isDarkMode ? "text-[#D0D0D0] hover:bg-white/5" : "text-[#4A4A4A] hover:bg-black/5")
-                }`}
-              >
-                <HardDrive size={16} className={isDarkMode ? "text-gray-400" : "text-gray-500"} />
-                <span>macOS 27</span>
+                <Gamepad2 size={16} className="text-blue-500 shrink-0" />
+                <span className="truncate">Favorite Games</span>
               </button>
             </div>
           </div>
@@ -1421,7 +1356,7 @@ export default function Finder({ initialPath = "/icloud", windowId, maximized, i
               )}
             </div>
 
-            {!isCompact && (
+            {!isTightToolbar && (
               <>
                 {/* Layout menu dropdown */}
                 <button className={`flex items-center gap-0.5 border rounded-lg px-1.5 py-1 text-[11px] transition ${
@@ -1504,8 +1439,8 @@ export default function Finder({ initialPath = "/icloud", windowId, maximized, i
               )}
             </div>
 
-            {/* Search bar (hidden on narrow windows so toolbar never wraps or clips) */}
-            {!isCompact && (
+            {/* Search bar (hidden on tight toolbars so title never gets covered) */}
+            {!isTightToolbar && (
               <div className="relative flex items-center shrink-0">
                 <Search className="absolute left-2.5 text-gray-400 pointer-events-none" size={13} />
                 <input
@@ -1580,7 +1515,9 @@ export default function Finder({ initialPath = "/icloud", windowId, maximized, i
                           <div className="absolute top-1 left-1 w-2.5 h-2.5 bg-blue-500 rounded-full border border-white shadow-sm" />
                         )}
                       </div>
-                      <span className={`text-[11px] font-medium px-1.5 py-0.5 rounded truncate max-w-full leading-tight ${
+                      <span className={`text-[11px] font-medium px-1.5 py-0.5 rounded max-w-full leading-tight ${
+                        file.type === "game" ? "line-clamp-2 break-words" : "truncate"
+                      } ${
                         isSelected 
                           ? "bg-[#007AFF] text-white" 
                           : (isDarkMode ? "text-gray-200" : "text-gray-800")
@@ -1636,10 +1573,18 @@ export default function Finder({ initialPath = "/icloud", windowId, maximized, i
                         </div>
                         <span className={`w-40 shrink-0 truncate ${isDarkMode ? "text-gray-400" : "text-gray-500"}`}>{formatDate(file.date)}</span>
                         <span className={`w-24 shrink-0 text-right pr-4 truncate ${isDarkMode ? "text-gray-400" : "text-gray-500"}`}>
-                          {file.type === "social_link" ? file.handle || "--" : formatFileSize(file.size)}
+                          {file.type === "social_link"
+                            ? file.handle || "--"
+                            : file.type === "game"
+                              ? file.subtitle || "Game"
+                              : formatFileSize(file.size)}
                         </span>
                         <span className={`w-24 shrink-0 capitalize ${isDarkMode ? "text-gray-400" : "text-gray-500"}`}>
-                          {file.type === "social_link" ? (file.url ? "Social Link" : "Username") : file.type}
+                          {file.type === "social_link"
+                            ? (file.url ? "Social Link" : "Username")
+                            : file.type === "game"
+                              ? "Game"
+                              : file.type}
                         </span>
                       </div>
                     );
