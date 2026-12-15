@@ -206,20 +206,22 @@ export default function Finder({ initialPath = "/desktop", windowId, maximized, 
     return localStorage.getItem("os_is_cut_mode") === "true";
   });
 
-  const lastSocialTriggerRef = useRef({ id: null, time: 0 });
+  const openExternalUrl = (url) => {
+    const opened = window.open(url, "_blank", "noopener,noreferrer");
+    if (!opened) {
+      const link = document.createElement("a");
+      link.href = url;
+      link.target = "_blank";
+      link.rel = "noopener noreferrer";
+      document.body.appendChild(link);
+      link.click();
+      link.remove();
+    }
+  };
 
   const triggerSocialLink = (file) => {
-    const now = Date.now();
-    if (
-      lastSocialTriggerRef.current.id === file.id &&
-      now - lastSocialTriggerRef.current.time < 600
-    ) {
-      return;
-    }
-    lastSocialTriggerRef.current = { id: file.id, time: now };
-
     if (file.url) {
-      window.open(file.url, "_blank", "noopener,noreferrer");
+      openExternalUrl(file.url);
       showToast(`Opening ${file.name} (${file.handle || file.url})`, "success");
     } else if (file.copyValue) {
       navigator.clipboard?.writeText(file.copyValue).catch(() => {});
@@ -259,9 +261,6 @@ export default function Finder({ initialPath = "/desktop", windowId, maximized, 
     } else {
       setSelectedFiles([file]);
       setSelectedFile(file);
-      if (file.type === "social_link") {
-        triggerSocialLink(file);
-      }
     }
   };
 
@@ -1098,7 +1097,7 @@ export default function Finder({ initialPath = "/desktop", windowId, maximized, 
       triggerSocialLink(file);
     } else if (file.type === "game") {
       if (file.url) {
-        window.open(file.url, "_blank", "noopener,noreferrer");
+        openExternalUrl(file.url);
         showToast(`Opening ${file.name}`, "success");
       }
     } else if (file.type === "image" || file.type === "video") {

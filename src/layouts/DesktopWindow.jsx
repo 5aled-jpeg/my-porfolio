@@ -543,7 +543,16 @@ export default function Desktop({ setStage, isLocked = false }) {
       openApp("Finder", <Finder initialPath={`/desktop/${item.id}`} />);
     } else if (item.type === "social_link") {
       if (item.url) {
-        window.open(item.url, "_blank", "noopener,noreferrer");
+        const opened = window.open(item.url, "_blank", "noopener,noreferrer");
+        if (!opened) {
+          const link = document.createElement("a");
+          link.href = item.url;
+          link.target = "_blank";
+          link.rel = "noopener noreferrer";
+          document.body.appendChild(link);
+          link.click();
+          link.remove();
+        }
       } else if (item.copyValue) {
         navigator.clipboard?.writeText(item.copyValue).catch(() => {});
         setToast({ message: `Copied Discord username: ${item.copyValue}`, type: "success" });
