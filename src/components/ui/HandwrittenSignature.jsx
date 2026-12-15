@@ -151,20 +151,42 @@ export function HandwrittenSignature({
       }
     };
 
+    const startWriting = () => {
+      if (finished || frame || pausedAt) return;
+      if (reduceMotion) {
+        finished = true;
+        setDrawn(total);
+        return;
+      }
+      timing ??= buildTiming(path);
+      frame = requestAnimationFrame(tick);
+    };
+
+    const checkVisible = () => {
+      if (finished || frame || pausedAt) return;
+      const scroller = scrollRef?.current;
+      const elRect = el.getBoundingClientRect();
+      if (scroller) {
+        const scRect = scroller.getBoundingClientRect();
+        if (elRect.top < scRect.bottom - 16 && elRect.bottom > scRect.top) {
+          startWriting();
+        }
+      } else if (elRect.top < window.innerHeight - 16 && elRect.bottom > 0) {
+        startWriting();
+      }
+    };
+
     const io = new IntersectionObserver(
       ([entry]) => {
-        if (!entry.isIntersecting || finished || frame || pausedAt) return;
-        if (reduceMotion) {
-          finished = true;
-          setDrawn(total);
-          return;
-        }
-        timing ??= buildTiming(path);
-        frame = requestAnimationFrame(tick);
+        if (entry.isIntersecting) startWriting();
       },
-      { root: scrollRef?.current ?? null, threshold: 0.45 }
+      { root: scrollRef?.current ?? null, threshold: 0.2 }
     );
     io.observe(el);
+
+    const scrollerEl = scrollRef?.current;
+    scrollerEl?.addEventListener("scroll", checkVisible, { passive: true });
+    checkVisible();
 
     const onVisibility = () => {
       if (!frame && !pausedAt) return;
@@ -182,6 +204,7 @@ export function HandwrittenSignature({
 
     return () => {
       io.disconnect();
+      scrollerEl?.removeEventListener("scroll", checkVisible);
       cancelAnimationFrame(frame);
       document.removeEventListener("visibilitychange", onVisibility);
     };
