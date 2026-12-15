@@ -18,6 +18,7 @@ import GlassMusicPlayerWidget from "../components/widgets/GlassMusicPlayerWidget
 import GlassGitHubContributionsWidget from "../components/widgets/GlassGitHubContributionsWidget";
 import GlassProjectsFolderWidget from "../components/widgets/GlassProjectsFolderWidget";
 import HandwrittenCallout from "../components/ui/HandwrittenCallout";
+import { ensureSocialMediaFiles, SocialPlatformIcon } from "../constants/socials";
 import { FiX } from "react-icons/fi";
 
 export default function Desktop({ setStage, isLocked = false }) {
@@ -63,7 +64,8 @@ export default function Desktop({ setStage, isLocked = false }) {
     return parsed;
   });
   const [desktopFiles, setDesktopFiles] = useState(() => {
-    return JSON.parse(localStorage.getItem("os_desktop_files") || "[]");
+    const raw = JSON.parse(localStorage.getItem("os_desktop_files") || "[]");
+    return ensureSocialMediaFiles(raw).files;
   });
   const [showIcons, setShowIcons] = useState(() => {
     return localStorage.getItem("desktop_show_icons") !== "false";
@@ -539,6 +541,13 @@ export default function Desktop({ setStage, isLocked = false }) {
   const handleItemDoubleClick = (item) => {
     if (item.type === "folder") {
       openApp("Finder", <Finder initialPath={`/desktop/${item.id}`} />);
+    } else if (item.type === "social_link") {
+      if (item.url) {
+        window.open(item.url, "_blank", "noopener,noreferrer");
+      } else if (item.copyValue) {
+        navigator.clipboard?.writeText(item.copyValue).catch(() => {});
+        setToast({ message: `Copied Discord username: ${item.copyValue}`, type: "success" });
+      }
     } else if (item.type === "document" || item.name?.toLowerCase().endsWith(".txt")) {
       openApp("TextEdit", <TextEdit file={item} />);
     } else if (item.type === "pdf" || item.name?.toLowerCase().endsWith(".pdf")) {
@@ -665,6 +674,10 @@ export default function Desktop({ setStage, isLocked = false }) {
       );
     }
     
+    if (item.type === "social_link") {
+      return <SocialPlatformIcon platform={item.platform} className="w-14 h-14" />;
+    }
+
     const isPdf = item.type === "pdf" || item.name?.toLowerCase().endsWith(".pdf");
     if (isPdf) {
       return (

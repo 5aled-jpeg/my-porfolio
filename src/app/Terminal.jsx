@@ -58,7 +58,13 @@ export default function Terminal() {
           type: "output",
         });
       } else if (cmd === "contact") {
-        newHistory.push({ text: "Email: khaled@portfolio.dev · Location: Algeria", type: "output" });
+        newHistory.push({
+          text: `Telegram  : https://t.me/Mr_FantastiK1
+Instagram : https://www.instagram.com/5aled_jpeg/
+X         : https://x.com/khalido158
+Discord   : sudo_5u`,
+          type: "output",
+        });
       } else if (trimmed.length > 0) {
         newHistory.push({ text: `zsh: command not found: ${trimmed}. Type 'help' for commands.`, type: "error" });
       }

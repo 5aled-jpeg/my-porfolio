@@ -7,6 +7,7 @@ import { Safari } from "./Safari";
 import Spotify from "./Spotify";
 import Settings from "./Settings";
 import MacGallery from "./Gallary";
+import { ensureSocialMediaFiles, SocialPlatformIcon } from "../constants/socials";
 import {
   Clock,
   Users,
@@ -205,6 +206,27 @@ export default function Finder({ initialPath = "/icloud", windowId, maximized, i
     return localStorage.getItem("os_is_cut_mode") === "true";
   });
 
+  const lastSocialTriggerRef = useRef({ id: null, time: 0 });
+
+  const triggerSocialLink = (file) => {
+    const now = Date.now();
+    if (
+      lastSocialTriggerRef.current.id === file.id &&
+      now - lastSocialTriggerRef.current.time < 600
+    ) {
+      return;
+    }
+    lastSocialTriggerRef.current = { id: file.id, time: now };
+
+    if (file.url) {
+      window.open(file.url, "_blank", "noopener,noreferrer");
+      showToast(`Opening ${file.name} (${file.handle || file.url})`, "success");
+    } else if (file.copyValue) {
+      navigator.clipboard?.writeText(file.copyValue).catch(() => {});
+      showToast(`Copied Discord username: ${file.copyValue}`, "success");
+    }
+  };
+
   const handleFileClick = (e, file) => {
     e.stopPropagation();
     if (e.shiftKey) {
@@ -237,6 +259,9 @@ export default function Finder({ initialPath = "/icloud", windowId, maximized, i
     } else {
       setSelectedFiles([file]);
       setSelectedFile(file);
+      if (file.type === "social_link") {
+        triggerSocialLink(file);
+      }
     }
   };
 
@@ -327,7 +352,8 @@ export default function Finder({ initialPath = "/icloud", windowId, maximized, i
     return JSON.parse(localStorage.getItem("os_desktop_folders") || "[]");
   });
   const [desktopFiles, setDesktopFiles] = useState(() => {
-    return JSON.parse(localStorage.getItem("os_desktop_files") || "[]");
+    const raw = JSON.parse(localStorage.getItem("os_desktop_files") || "[]");
+    return ensureSocialMediaFiles(raw).files;
   });
   const [icloudFiles, setIcloudFiles] = useState(() => {
     const saved = localStorage.getItem("os_icloud_files");
@@ -1014,6 +1040,9 @@ export default function Finder({ initialPath = "/icloud", windowId, maximized, i
         />
       );
     }
+    if (file.type === "social_link") {
+      return <SocialPlatformIcon platform={file.platform} className={sizeClass} />;
+    }
     if (file.type === "app") {
       return (
         <img
@@ -1077,6 +1106,8 @@ export default function Finder({ initialPath = "/icloud", windowId, maximized, i
   const handleOpenFile = (file) => {
     if (file.type === "folder") {
       handleOpenFolder(file);
+    } else if (file.type === "social_link") {
+      triggerSocialLink(file);
     } else if (file.type === "image" || file.type === "video") {
       setPreviewImage(file);
     } else if (file.type === "document") {
@@ -1472,7 +1503,7 @@ export default function Finder({ initialPath = "/icloud", windowId, maximized, i
               </div>
             ) : viewMode === "grid" ? (
               /* ICON / GRID VIEW */
-              <div className="grid grid-cols-[repeat(auto-fill,minmax(80px,1fr))] gap-6 p-6">
+              <div className="grid grid-cols-[repeat(auto-fill,minmax(92px,1fr))] gap-4 sm:gap-6 p-4 sm:p-6">
                 {filteredFiles.map((file) => {
                   const isSelected = selectedFiles.some(f => f.id === file.id);
                   const isCut = isCutMode && clipboard && clipboard.some(c => c.id === file.id);
@@ -1495,13 +1526,20 @@ export default function Finder({ initialPath = "/icloud", windowId, maximized, i
                           <div className="absolute top-1 left-1 w-2.5 h-2.5 bg-blue-500 rounded-full border border-white shadow-sm" />
                         )}
                       </div>
-                      <span className={`text-[11px] font-normal px-1.5 py-0.5 rounded truncate max-w-full leading-tight ${
+                      <span className={`text-[11px] font-medium px-1.5 py-0.5 rounded truncate max-w-full leading-tight ${
                         isSelected 
                           ? "bg-[#007AFF] text-white" 
-                          : (isDarkMode ? "text-gray-300" : "text-gray-800")
+                          : (isDarkMode ? "text-gray-200" : "text-gray-800")
                       }`}>
                         {file.name}
                       </span>
+                      {file.type === "social_link" && file.handle && (
+                        <span className={`text-[10px] truncate max-w-full mt-0.5 ${
+                          isDarkMode ? "text-gray-400" : "text-gray-500"
+                        }`}>
+                          {file.handle}
+                        </span>
+                      )}
                     </div>
                   );
                 })}
@@ -1543,8 +1581,12 @@ export default function Finder({ initialPath = "/icloud", windowId, maximized, i
                           <span className="truncate">{file.name}</span>
                         </div>
                         <span className={`w-40 shrink-0 truncate ${isDarkMode ? "text-gray-400" : "text-gray-500"}`}>{formatDate(file.date)}</span>
-                        <span className={`w-24 shrink-0 text-right pr-4 truncate ${isDarkMode ? "text-gray-400" : "text-gray-500"}`}>{formatFileSize(file.size)}</span>
-                        <span className={`w-24 shrink-0 capitalize ${isDarkMode ? "text-gray-400" : "text-gray-500"}`}>{file.type}</span>
+                        <span className={`w-24 shrink-0 text-right pr-4 truncate ${isDarkMode ? "text-gray-400" : "text-gray-500"}`}>
+                          {file.type === "social_link" ? file.handle || "--" : formatFileSize(file.size)}
+                        </span>
+                        <span className={`w-24 shrink-0 capitalize ${isDarkMode ? "text-gray-400" : "text-gray-500"}`}>
+                          {file.type === "social_link" ? (file.url ? "Social Link" : "Username") : file.type}
+                        </span>
                       </div>
                     );
                   })}
