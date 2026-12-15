@@ -160,6 +160,7 @@ export default function CalendarApp({ windowId }) {
           duration={30}
           defaultTime={{ hour: 10, minute: 30, period: "AM" }}
           timezoneNote="Times shown in your local time."
+          googleCalendarEmail="5aled.starsvg@gmail.com"
           isDarkMode={isDarkMode}
           onConfirm={handleConfirmBooking}
           className="w-full max-w-none flex-1 rounded-none border-0 shadow-none bg-transparent p-4 gap-3.5"

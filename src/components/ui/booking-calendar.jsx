@@ -6,6 +6,7 @@ import {
   ChevronLeft,
   ChevronRight,
   Clock,
+  Download,
   ExternalLink,
 } from "lucide-react";
 import { WheelPicker } from "./wheel-picker";
@@ -63,14 +64,16 @@ export function to24Hour(t) {
   return { hours: h, minutes: t.minute };
 }
 
-// Build a standard pre-filled Google Calendar TEMPLATE link (ready for guest email)
+export const DEFAULT_GOOGLE_CALENDAR_EMAIL = "5aled.starsvg@gmail.com";
+
+// Build a standard pre-filled Google Calendar TEMPLATE link with Khaled invited as guest
 export function buildGoogleCalendarUrl({
   title,
   dateKeyStr,
   timeObj,
   durationMinutes = 30,
   details = "",
-  guestEmail = "",
+  guestEmail = DEFAULT_GOOGLE_CALENDAR_EMAIL,
 }) {
   const { year, month, day } = parseKey(dateKeyStr);
   const { hours, minutes } = to24Hour(timeObj);
@@ -82,16 +85,74 @@ export function buildGoogleCalendarUrl({
       d.getUTCHours()
     )}${pad(d.getUTCMinutes())}00Z`;
 
+  const tz =
+    typeof Intl !== "undefined"
+      ? Intl.DateTimeFormat().resolvedOptions().timeZone
+      : undefined;
+
   const params = new URLSearchParams({
     action: "TEMPLATE",
     text: title,
     dates: `${fmtUtc(start)}/${fmtUtc(end)}`,
-    details: details || `Booked via Khaled's macOS Portfolio`,
+    details:
+      details ||
+      `Booked via Khaled's macOS Portfolio.\nHost: ${guestEmail || DEFAULT_GOOGLE_CALENDAR_EMAIL}`,
   });
+  if (tz) {
+    params.set("ctz", tz);
+  }
   if (guestEmail) {
     params.set("add", guestEmail);
   }
   return `https://calendar.google.com/calendar/render?${params.toString()}`;
+}
+
+export function downloadBookingIcs({
+  title,
+  dateKeyStr,
+  timeObj,
+  durationMinutes = 30,
+  guestEmail = DEFAULT_GOOGLE_CALENDAR_EMAIL,
+}) {
+  const { year, month, day } = parseKey(dateKeyStr);
+  const { hours, minutes } = to24Hour(timeObj);
+  const start = new Date(year, month, day, hours, minutes, 0);
+  const end = new Date(start.getTime() + durationMinutes * 60000);
+
+  const fmtUtc = (d) =>
+    `${d.getUTCFullYear()}${pad(d.getUTCMonth() + 1)}${pad(d.getUTCDate())}T${pad(
+      d.getUTCHours()
+    )}${pad(d.getUTCMinutes())}00Z`;
+
+  const uid = `booking-${Date.now()}@khaled-portfolio`;
+  const lines = [
+    "BEGIN:VCALENDAR",
+    "VERSION:2.0",
+    "PRODID:-//Khaled Portfolio//Booking//EN",
+    "METHOD:REQUEST",
+    "BEGIN:VEVENT",
+    `UID:${uid}`,
+    `DTSTAMP:${fmtUtc(new Date())}`,
+    `DTSTART:${fmtUtc(start)}`,
+    `DTEND:${fmtUtc(end)}`,
+    `SUMMARY:${title}`,
+    `DESCRIPTION:Booked via Khaled's macOS Portfolio (Host: ${guestEmail})`,
+    ...(guestEmail ? [`ATTENDEE;CN=Khaled;RSVP=TRUE:mailto:${guestEmail}`] : []),
+    "END:VEVENT",
+    "END:VCALENDAR",
+  ];
+
+  const blob = new Blob([lines.join("\r\n")], {
+    type: "text/calendar;charset=utf-8",
+  });
+  const url = URL.createObjectURL(blob);
+  const link = document.createElement("a");
+  link.href = url;
+  link.download = `khaled-booking-${dateKeyStr}.ics`;
+  document.body.appendChild(link);
+  link.click();
+  link.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
 }
 
 export function BookingCalendar({
@@ -108,7 +169,7 @@ export function BookingCalendar({
   availableWeekdays = DEFAULT_WEEKDAYS,
   timezoneNote = "Times shown in your local time.",
   locale = "en-US",
-  googleCalendarEmail = "",
+  googleCalendarEmail = DEFAULT_GOOGLE_CALENDAR_EMAIL,
   isDarkMode = true,
   onDateChange,
   onTimeChange,
@@ -303,6 +364,13 @@ export function BookingCalendar({
 
   const confirm = () => {
     if (!selectedDate || !selectedTime) return;
+    const inviteUrl = buildGoogleCalendarUrl({
+      title: `${service} with Khaled`,
+      dateKeyStr: selectedDate,
+      timeObj: selectedTime,
+      durationMinutes: duration,
+      guestEmail: googleCalendarEmail,
+    });
     setConfirmed(true);
     onConfirm?.(selectedDate, selectedTime);
     setAnnouncement(
@@ -310,6 +378,7 @@ export function BookingCalendar({
         selectedTime
       )}.`
     );
+    window.open(inviteUrl, "_blank", "noopener,noreferrer");
   };
 
   const lead = new Date(view.year, view.month, 1).getDay();
@@ -435,7 +504,7 @@ export function BookingCalendar({
                   isDarkMode ? "text-white/55" : "text-black/55"
                 )}
               >
-                Save it directly to Google Calendar or book another slot.
+                Click Save in Google Calendar to send the invite to {googleCalendarEmail}.
               </p>
             </div>
             <dl
@@ -448,9 +517,9 @@ export function BookingCalendar({
             >
               <div className="flex items-center justify-between gap-3">
                 <dt className={isDarkMode ? "text-white/50" : "text-black/50"}>
-                  Service
+                  Host
                 </dt>
-                <dd className="font-medium">{service}</dd>
+                <dd className="font-medium truncate">{googleCalendarEmail}</dd>
               </div>
               <div className="flex items-center justify-between gap-3">
                 <dt className={isDarkMode ? "text-white/50" : "text-black/50"}>
@@ -467,7 +536,7 @@ export function BookingCalendar({
                 </dd>
               </div>
             </dl>
-            <div className="flex flex-wrap items-center justify-center gap-2.5 pt-1">
+            <div className="flex flex-wrap items-center justify-center gap-2 pt-1">
               <a
                 href={googleCalHref}
                 target="_blank"
@@ -480,9 +549,30 @@ export function BookingCalendar({
                     : "bg-[#141416] hover:bg-[#141416]/90"
                 )}
               >
-                Add to Google Calendar
+                Open Google Calendar
                 <ExternalLink className="size-3.5" aria-hidden="true" />
               </a>
+              <button
+                type="button"
+                onClick={() =>
+                  downloadBookingIcs({
+                    title: `${service} with Khaled`,
+                    dateKeyStr: selectedDate,
+                    timeObj: selectedTime,
+                    durationMinutes: duration,
+                    guestEmail: googleCalendarEmail,
+                  })
+                }
+                className={cn(
+                  "inline-flex items-center gap-1.5 rounded-lg border px-3.5 py-2 text-[13px] font-medium transition-colors cursor-pointer",
+                  isDarkMode
+                    ? "border-white/12 bg-white/[0.04] text-white/85 hover:bg-white/[0.08]"
+                    : "border-black/12 bg-white text-black/80 hover:bg-black/[0.04]"
+                )}
+              >
+                <Download className="size-3.5" aria-hidden="true" />
+                .ics
+              </button>
               <button
                 type="button"
                 onClick={() => {
@@ -490,13 +580,13 @@ export function BookingCalendar({
                   setAnnouncement("Ready for another booking.");
                 }}
                 className={cn(
-                  "rounded-lg border px-4 py-2 text-[13px] font-medium transition-colors cursor-pointer",
+                  "rounded-lg border px-3.5 py-2 text-[13px] font-medium transition-colors cursor-pointer",
                   isDarkMode
                     ? "border-white/12 bg-white/[0.04] text-white/85 hover:bg-white/[0.08]"
                     : "border-black/12 bg-white text-black/80 hover:bg-black/[0.04]"
                 )}
               >
-                Book another time
+                Book another
               </button>
             </div>
           </motion.div>
