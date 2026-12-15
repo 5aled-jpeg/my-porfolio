@@ -342,12 +342,11 @@ const MacOSDock: React.FC<MacOSDockProps> = ({
                 zIndex: Math.round(scale * 10)
               }}
             >
-              {/* Handwritten callout pointing to the Booking (Calendar) dock icon */}
+              {/* Always-visible solid handwritten callout pointing to the Booking dock icon */}
               {app.id === 'calendar' && (
                 <HandwrittenCallout
                   variant="booking"
-                  hidden={mouseX !== null || hasVisibleWindow}
-                  className="hidden sm:block absolute bottom-[calc(100%+8px)] left-1/2 -translate-x-1/2 z-20"
+                  className="block absolute bottom-[calc(100%+8px)] left-1/2 -translate-x-1/2 scale-90 sm:scale-100 origin-bottom z-30"
                 />
               )}
 

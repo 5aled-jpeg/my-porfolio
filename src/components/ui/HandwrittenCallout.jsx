@@ -154,36 +154,40 @@ export function HandwrittenCallout({
     return (
       <div
         aria-hidden="true"
-        className={`pointer-events-none select-none transition-all duration-300 ${visibilityClass} ${className}`}
+        className={`pointer-events-none select-none opacity-100 ${className}`}
       >
         <div className="relative flex flex-col items-center">
           <div
-            className="text-[19px] sm:text-[21px] font-semibold leading-[0.92] text-center whitespace-nowrap -rotate-[6deg] translate-x-2"
-            style={HANDWRITING_STYLE}
+            className="text-[20px] sm:text-[22px] font-bold leading-[0.92] text-center whitespace-nowrap -rotate-[6deg] translate-x-2"
+            style={{
+              fontFamily: "'Caveat', cursive",
+              color: "#F26A5B",
+              textShadow: "0 1px 8px rgba(0, 0, 0, 0.72), 0 0 2px rgba(0, 0, 0, 0.5)",
+            }}
           >
             <div>book</div>
             <div>a call</div>
           </div>
 
-          {/* Short organic curved arrow pointing down to the Booking dock icon */}
+          {/* Solid organic curved arrow pointing down to the Booking dock icon */}
           <svg
-            width="36"
-            height="34"
+            width="38"
+            height="36"
             viewBox="0 0 42 38"
             fill="none"
-            className="-mt-0.5 overflow-visible drop-shadow-[0_2px_6px_rgba(0,0,0,0.5)]"
+            className="-mt-0.5 overflow-visible drop-shadow-[0_2px_6px_rgba(0,0,0,0.68)]"
           >
             <path
               d="M 28 3 C 16 9, 14 21, 18 33"
               stroke={ARROW_STROKE}
-              strokeWidth="2.2"
+              strokeWidth="2.55"
               strokeLinecap="round"
               strokeLinejoin="round"
             />
             <path
               d="M 11 26 L 18 34 L 24 25"
               stroke={ARROW_STROKE}
-              strokeWidth="2.2"
+              strokeWidth="2.55"
               strokeLinecap="round"
               strokeLinejoin="round"
             />
