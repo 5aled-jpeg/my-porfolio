@@ -533,20 +533,20 @@ export default function LockScreen({ goNext, isLocked, isActive = true }) {
             title="Click to enter desktop"
           >
             {/* Avatar with live SVG cursor-tracking eyes */}
-            <div className="relative w-28 h-28 sm:w-32 sm:h-32">
+            <div className="relative w-32 h-32 sm:w-40 sm:h-40">
               <EyeTrackingAvatar
                 src={profilePhoto}
                 alt="user"
                 bgColor={profileBg || "transparent"}
                 active={isActive}
-                className="w-28 h-28 sm:w-32 sm:h-32 rounded-full border-2 border-white/35 shadow-2xl group-hover:border-white/65 group-hover:scale-105 transition-all"
+                className="w-32 h-32 sm:w-40 sm:h-40 rounded-full border-2 border-white/35 shadow-2xl group-hover:border-white/65 group-hover:scale-105 transition-all"
               />
               {/* Edit hint icon */}
               <button
                 type="button"
                 onClick={openEditModal}
                 title="Edit Profile"
-                className="absolute bottom-0.5 right-0.5 w-6 h-6 rounded-full bg-black/55 hover:bg-black/80 backdrop-blur-sm border border-white/30 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity"
+                className="absolute bottom-1 right-1 w-7 h-7 rounded-full bg-black/55 hover:bg-black/80 backdrop-blur-sm border border-white/30 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity"
               >
                 <svg width="10" height="10" viewBox="0 0 12 12" fill="white">
                   <path d="M8.5 1.5a1.5 1.5 0 0 1 2.12 2.12L9.5 4.74 7.26 2.5 8.5 1.5zM6.5 3.26L1 8.76V11h2.24l5.5-5.5L6.5 3.26z"/>
