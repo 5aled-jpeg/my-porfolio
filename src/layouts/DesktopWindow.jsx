@@ -20,7 +20,7 @@ import GlassProjectsFolderWidget from "../components/widgets/GlassProjectsFolder
 import HandwrittenCallout from "../components/ui/HandwrittenCallout";
 import { AboutMeOverlay } from "../components/ui/ScrollReveal";
 import { ensureSocialMediaFiles, SocialPlatformIcon } from "../constants/socials";
-import { ABOUT_ME_FILE_ID, ABOUT_ME_TEXT, ensureAboutMeFile } from "../constants/aboutMe";
+import { ABOUT_ME_FILE_ID, ABOUT_ME_TEXT, ABOUT_ME_BLOCKS, ensureAboutMeFile } from "../constants/aboutMe";
 import { FiX } from "react-icons/fi";
 
 export default function Desktop({ setStage, isLocked = false }) {
@@ -945,6 +945,7 @@ export default function Desktop({ setStage, isLocked = false }) {
             isOpen={showAboutMe}
             onClose={() => setShowAboutMe(false)}
             text={ABOUT_ME_TEXT}
+            blocks={ABOUT_ME_BLOCKS}
           />
         </>
       )}

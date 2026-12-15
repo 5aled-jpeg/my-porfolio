@@ -38,9 +38,24 @@ const SCROLL_REVEAL_CSS = `
 }
 `;
 
-export function ScrollReveal({ text, label = "About me", className = "" }) {
-  const words = text.split(/\s+/).filter(Boolean);
-  const last = Math.max(words.length - 1, 1);
+export function ScrollReveal({ text = "", blocks, label = "About me", className = "" }) {
+  const normalizedBlocks =
+    Array.isArray(blocks) && blocks.length > 0
+      ? blocks
+      : [{ id: "body", kind: "body", text }];
+
+  const tokenizedBlocks = [];
+  let runningIndex = 0;
+  for (const block of normalizedBlocks) {
+    const tokens = block.text.split(/\s+/).filter(Boolean).map((word) => ({
+      word,
+      index: runningIndex++,
+    }));
+    tokenizedBlocks.push({ ...block, tokens });
+  }
+  const totalWords = runningIndex;
+  const last = Math.max(totalWords - 1, 1);
+
   const [reduceMotion, setReduceMotion] = useState(false);
   const [signatureClicks, setSignatureClicks] = useState(0);
   const easterEggUnlocked = signatureClicks >= 3;
@@ -86,7 +101,7 @@ export function ScrollReveal({ text, label = "About me", className = "" }) {
 
     // Fallback word reveal for browsers without CSS scroll-driven animation-timeline
     if (!supportsCssTimelineRef.current && !reduceMotion) {
-      for (let i = 0; i < words.length; i++) {
+      for (let i = 0; i < totalWords; i++) {
         const node = wordRefs.current[i];
         if (!node) continue;
         const start = (i / last) * (1 - WINDOW);
@@ -98,7 +113,7 @@ export function ScrollReveal({ text, label = "About me", className = "" }) {
         node.style.color = `rgba(255, 255, 255, ${(0.34 + t * 0.62).toFixed(3)})`;
       }
     }
-  }, [last, reduceMotion, words.length]);
+  }, [last, reduceMotion, totalWords]);
 
   useEffect(() => {
     const scroller = scrollerRef.current;
@@ -140,27 +155,51 @@ export function ScrollReveal({ text, label = "About me", className = "" }) {
         className="scroll-reveal h-full overflow-y-auto overscroll-contain rounded-3xl outline-none [mask-image:linear-gradient(to_bottom,transparent,black_44px,black_calc(100%-44px),transparent)] [-webkit-mask-image:linear-gradient(to_bottom,transparent,black_44px,black_calc(100%-44px),transparent)] [scrollbar-width:none] notes-no-scrollbar"
       >
         {/* Padding puts the live reveal edge ~38% down from top from first line to last */}
-        <p className="px-8 sm:px-10 pt-[136px] pb-10 text-[22px] sm:text-[25px] leading-[1.38] font-medium tracking-[-0.02em] text-pretty text-white/95">
-          {words.map((word, i) => {
-            const start = (i / last) * (1 - WINDOW);
+        <div className="px-8 sm:px-10 pt-[136px] pb-8 text-pretty text-white/95">
+          {tokenizedBlocks.map((block) => {
+            const isSerif = block.kind === "quote" || block.kind === "author";
+            const blockClass =
+              block.kind === "lead"
+                ? "text-[26px] sm:text-[30px] leading-[1.26] font-semibold tracking-[-0.025em] mb-4"
+                : block.kind === "quote"
+                  ? "text-[21px] sm:text-[24px] leading-[1.46] font-normal italic tracking-[-0.005em] border-l-2 border-white/20 pl-4 mt-8 mb-2.5"
+                  : block.kind === "author"
+                    ? "text-[15px] sm:text-[17px] leading-[1.4] font-normal italic tracking-[0.03em] pl-4 text-white/80"
+                    : "text-[21px] sm:text-[23px] leading-[1.42] font-medium tracking-[-0.018em]";
+
             return (
-              <Fragment key={i}>
-                <span
-                  ref={(el) => {
-                    wordRefs.current[i] = el;
-                  }}
-                  className="scroll-reveal-word inline-block will-change-[opacity,filter]"
-                  style={{
-                    "--start": `${start * 100}%`,
-                    "--end": `${(start + WINDOW) * 100}%`,
-                  }}
-                >
-                  {word}
-                </span>{" "}
-              </Fragment>
+              <p
+                key={block.id}
+                className={blockClass}
+                style={
+                  isSerif
+                    ? { fontFamily: "'Playfair Display', Georgia, 'Times New Roman', serif" }
+                    : undefined
+                }
+              >
+                {block.tokens.map(({ word, index }) => {
+                  const start = (index / last) * (1 - WINDOW);
+                  return (
+                    <Fragment key={index}>
+                      <span
+                        ref={(el) => {
+                          wordRefs.current[index] = el;
+                        }}
+                        className="scroll-reveal-word inline-block will-change-[opacity,filter]"
+                        style={{
+                          "--start": `${start * 100}%`,
+                          "--end": `${(start + WINDOW) * 100}%`,
+                        }}
+                      >
+                        {word}
+                      </span>{" "}
+                    </Fragment>
+                  );
+                })}
+              </p>
             );
           })}
-        </p>
+        </div>
 
         {/* Broad-nib calligraphic signature + 3-click Khaled Easter egg */}
         <div className="px-8 sm:px-10 pt-2 pb-[110px] flex flex-wrap items-end justify-between gap-x-4 gap-y-5">
@@ -280,7 +319,7 @@ export function ScrollReveal({ text, label = "About me", className = "" }) {
  * Chromeless full-screen blurred modal for `about me.txt`.
  * No window manager, no titlebar — click anywhere outside or press Escape to exit.
  */
-export function AboutMeOverlay({ isOpen, onClose, text }) {
+export function AboutMeOverlay({ isOpen, onClose, text, blocks }) {
   useEffect(() => {
     if (!isOpen) return;
     const onKeyDown = (e) => {
@@ -320,7 +359,7 @@ export function AboutMeOverlay({ isOpen, onClose, text }) {
             onClick={(e) => e.stopPropagation()}
             className="flex flex-col items-center"
           >
-            <ScrollReveal label="About Khaled" text={text} />
+            <ScrollReveal label="About Khaled" text={text} blocks={blocks} />
           </motion.div>
         </motion.div>
       )}
