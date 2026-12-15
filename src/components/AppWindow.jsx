@@ -30,22 +30,27 @@ export default function AppWindow({ window: win }) {
   const isReminders = win.appId === "Reminders";
   const isCompactPortrait = screenWidth < 640 && screenHeight > screenWidth;
   const isCompactLandscape = screenHeight < 520;
+  const isNarrowDesktop = !isCompactPortrait && !isCompactLandscape && screenWidth < 1100;
   const desktopWidth = isGenie ? Math.min(920, screenWidth * 0.78) : (isMaps || isFaceTime) ? screenWidth * 0.65 : (isMessages || isFinder || isPhone || isContacts || isReminders) ? screenWidth * 0.55 : isLaunchpad ? screenWidth * 0.45 : screenWidth * 0.7;
   const desktopHeight = isGenie ? Math.min(650, screenHeight * 0.8) : (isMessages || isFinder || isMaps || isFaceTime || isPhone || isContacts || isReminders) ? screenHeight * 0.72 : isLaunchpad ? screenHeight * 0.65 : screenHeight * 0.76;
   const initialWidth = isCompactPortrait
-    ? Math.max(280, Math.min(screenWidth - 16, 420))
+    ? Math.max(280, screenWidth - 16)
     : isCompactLandscape
-      ? Math.max(300, Math.min(screenWidth - 32, 680))
-      : desktopWidth;
+      ? Math.max(320, Math.min(screenWidth - 24, 760))
+      : isNarrowDesktop
+        ? Math.min(screenWidth - 28, Math.max(desktopWidth, 660))
+        : desktopWidth;
   const initialHeight = isCompactPortrait
-    ? Math.max(260, Math.min(screenHeight - 96, 620))
+    ? Math.max(300, screenHeight - 92)
     : isCompactLandscape
-      ? Math.max(220, Math.min(screenHeight - 88, 330))
-      : desktopHeight;
+      ? Math.max(240, screenHeight - 80)
+      : isNarrowDesktop
+        ? Math.min(screenHeight - 92, Math.max(desktopHeight, 520))
+        : desktopHeight;
   const initialX = Math.max(8, Math.round((screenWidth - initialWidth) / 2));
   const initialY = isCompactPortrait || isCompactLandscape
     ? 32
-    : Math.max(36, Math.round((screenHeight - initialHeight) / 2 - 20));
+    : Math.max(34, Math.round((screenHeight - initialHeight) / 2 - 16));
 
   // Track current size and position
   const [windowState, setWindowState] = useState({

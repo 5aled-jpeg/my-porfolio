@@ -1,6 +1,7 @@
-import React, { useState } from "react";
+import React, { useState, useRef } from "react";
 import { motion } from "framer-motion";
 import { useAppStore } from "../store/Appstore";
+import { useWindowCompact } from "../hooks/useWindowCompact";
 import { songs } from "../constants/songs";
 import {
   FiSearch,
@@ -19,6 +20,8 @@ import {
   FiRepeat,
   FiShuffle,
   FiHeart,
+  FiMenu,
+  FiX,
 } from "react-icons/fi";
 import { BsGrid, BsFileMusic } from "react-icons/bs";
 
@@ -116,6 +119,9 @@ export default function MusicApp({ windowId }) {
   const toggleShuffle = useAppStore((s) => s.toggleShuffle);
   const cycleLoopMode = useAppStore((s) => s.cycleLoopMode);
 
+  const rootRef = useRef(null);
+  const isCompact = useWindowCompact(rootRef, 620);
+  const [mobileDrawerOpen, setMobileDrawerOpen] = useState(false);
   const [searchQuery, setSearchQuery] = useState("");
   const [activeTab, setActiveTab] = useState("songs");
 
@@ -213,6 +219,7 @@ export default function MusicApp({ windowId }) {
 
   return (
     <div
+      ref={rootRef}
       className="relative flex h-full w-full overflow-hidden select-none"
       style={{
         fontFamily: "-apple-system, BlinkMacSystemFont, 'SF Pro Text', sans-serif",
@@ -231,9 +238,22 @@ export default function MusicApp({ windowId }) {
         }}
       />
 
+      {/* Mobile Glass Drawer Backdrop */}
+      {isCompact && mobileDrawerOpen && (
+        <div
+          onClick={() => setMobileDrawerOpen(false)}
+          className="absolute inset-0 z-30 bg-black/40 backdrop-blur-[2px]"
+        />
+      )}
+
       {/* Floating Glass Sidebar */}
+      {(!isCompact || mobileDrawerOpen) && (
       <aside
-        className="relative z-20 m-3 mr-0 w-52 h-[calc(100%-24px)] rounded-[20px] flex flex-col shrink-0 justify-between overflow-hidden"
+        className={`${
+          isCompact
+            ? "absolute left-0 top-0 bottom-0 z-40 m-2.5 w-56 h-[calc(100%-20px)] shadow-2xl"
+            : "relative z-20 m-3 mr-0 w-52 h-[calc(100%-24px)]"
+        } rounded-[20px] flex flex-col shrink-0 justify-between overflow-hidden`}
         style={glassPanelStyle}
       >
         <div
@@ -243,13 +263,24 @@ export default function MusicApp({ windowId }) {
           {/* Top Traffic Lights + Clean Drag Handle */}
           <div className="h-[46px] flex items-center justify-between px-4 shrink-0 window-drag-handle cursor-grab active:cursor-grabbing">
             <TrafficLights windowId={windowId} />
-            <span
-              className={`text-[10px] font-semibold uppercase tracking-widest ${
-                isDarkMode ? "text-white/45" : "text-black/45"
-              }`}
-            >
-              Music
-            </span>
+            {isCompact ? (
+              <button
+                type="button"
+                onClick={() => setMobileDrawerOpen(false)}
+                className={`p-1 rounded-full transition ${isDarkMode ? "text-white/75 hover:bg-white/10" : "text-black/75 hover:bg-black/10"}`}
+                title="Close Sidebar"
+              >
+                <FiX size={14} />
+              </button>
+            ) : (
+              <span
+                className={`text-[10px] font-semibold uppercase tracking-widest ${
+                  isDarkMode ? "text-white/45" : "text-black/45"
+                }`}
+              >
+                Music
+              </span>
+            )}
           </div>
 
           {/* Navigation */}
@@ -261,7 +292,10 @@ export default function MusicApp({ windowId }) {
                   <button
                     key={item.id}
                     type="button"
-                    onClick={() => setActiveTab(item.id)}
+                    onClick={() => {
+                      setActiveTab(item.id);
+                      setMobileDrawerOpen(false);
+                    }}
                     className={`w-full flex items-center gap-2.5 px-3 py-1.5 rounded-xl text-[13px] font-medium transition-colors cursor-pointer ${
                       active
                         ? isDarkMode
@@ -295,7 +329,10 @@ export default function MusicApp({ windowId }) {
                     <button
                       key={item.id}
                       type="button"
-                      onClick={() => setActiveTab(item.id)}
+                      onClick={() => {
+                      setActiveTab(item.id);
+                      setMobileDrawerOpen(false);
+                    }}
                       className={`w-full flex items-center gap-2.5 px-3 py-1.5 rounded-xl text-[13px] transition-colors cursor-pointer ${
                         active
                           ? "font-semibold bg-rose-500/20 text-rose-500 dark:text-rose-300"
@@ -359,17 +396,36 @@ export default function MusicApp({ windowId }) {
           </span>
         </div>
       </aside>
+      )}
 
       {/* Main Content Area */}
       <main className="relative z-10 flex-1 flex flex-col overflow-hidden h-full min-w-0">
         {/* Top Floating Glass Toolbar (drag handle on empty bar area) */}
-        <header className="h-[58px] px-5 flex items-center justify-between gap-3 shrink-0 z-30 window-drag-handle cursor-grab active:cursor-grabbing">
-          {/* Left: Crisp Glass Segmented View Switcher */}
-          <div
-            className="flex items-center p-1 rounded-full shrink-0"
-            style={glassPillStyle}
-            onMouseDown={(e) => e.stopPropagation()}
-          >
+        <header className={`h-[56px] ${isCompact ? "px-3 gap-2" : "px-5 gap-3"} flex items-center justify-between shrink-0 z-30 window-drag-handle cursor-grab active:cursor-grabbing`}>
+          <div className="flex items-center gap-2 min-w-0">
+            {isCompact && (
+              <div className="flex items-center gap-2 shrink-0" onMouseDown={(e) => e.stopPropagation()}>
+                <TrafficLights windowId={windowId} />
+                <button
+                  type="button"
+                  onClick={() => setMobileDrawerOpen(true)}
+                  className={`w-7 h-7 rounded-full flex items-center justify-center transition ${
+                    isDarkMode ? "text-white/80 hover:bg-white/15" : "text-black/75 hover:bg-black/10"
+                  }`}
+                  style={glassPillStyle}
+                  title="Library Menu"
+                >
+                  <FiMenu size={13} />
+                </button>
+              </div>
+            )}
+
+            {/* Left: Crisp Glass Segmented View Switcher */}
+            <div
+              className="flex items-center p-1 rounded-full shrink-0"
+              style={glassPillStyle}
+              onMouseDown={(e) => e.stopPropagation()}
+            >
             {topTabs.map((tab) => {
               const isSelected = activeTopTab === tab.id;
               return (
@@ -403,33 +459,36 @@ export default function MusicApp({ windowId }) {
               );
             })}
           </div>
+          </div>
 
           {/* Right: Search Pill */}
-          <div
-            className="flex items-center gap-2 shrink-0"
-            onMouseDown={(e) => e.stopPropagation()}
-          >
+          {!isCompact && (
             <div
-              className="flex items-center px-3 h-8 w-44 rounded-full"
-              style={glassPillStyle}
+              className="flex items-center gap-2 shrink-0"
+              onMouseDown={(e) => e.stopPropagation()}
             >
-              <FiSearch
-                size={12}
-                className={`mr-2 shrink-0 ${isDarkMode ? "text-white/55" : "text-black/50"}`}
-              />
-              <input
-                type="text"
-                placeholder="Find in Songs"
-                value={searchQuery}
-                onChange={(e) => setSearchQuery(e.target.value)}
-                className={`w-full bg-transparent text-[11.5px] outline-none ${
-                  isDarkMode
-                    ? "text-white placeholder-white/45"
-                    : "text-black placeholder-black/45"
-                }`}
-              />
+              <div
+                className="flex items-center px-3 h-8 w-44 rounded-full"
+                style={glassPillStyle}
+              >
+                <FiSearch
+                  size={12}
+                  className={`mr-2 shrink-0 ${isDarkMode ? "text-white/55" : "text-black/50"}`}
+                />
+                <input
+                  type="text"
+                  placeholder="Find in Songs"
+                  value={searchQuery}
+                  onChange={(e) => setSearchQuery(e.target.value)}
+                  className={`w-full bg-transparent text-[11.5px] outline-none ${
+                    isDarkMode
+                      ? "text-white placeholder-white/45"
+                      : "text-black placeholder-black/45"
+                  }`}
+                />
+              </div>
             </div>
-          </div>
+          )}
         </header>
 
         {/* Scrollable Track Grid */}

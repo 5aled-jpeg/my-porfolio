@@ -1,5 +1,6 @@
-import React, { useState } from "react";
+import React, { useState, useRef } from "react";
 import { useAppStore } from "../store/Appstore";
+import { useWindowCompact } from "../hooks/useWindowCompact";
 import { 
   Phone, 
   MessageSquare, 
@@ -7,6 +8,7 @@ import {
   Mail, 
   Search, 
   ChevronRight, 
+  ChevronLeft,
   Plus, 
   ArrowUpRight, 
   ArrowDownLeft, 
@@ -270,17 +272,22 @@ export default function PhoneApp({ windowId }) {
     return `${m}:${s}`;
   };
 
+  const rootRef = useRef(null);
+  const isCompact = useWindowCompact(rootRef, 600);
+  const [mobileView, setMobileView] = useState("list"); // "list" | "detail"
+
   const filteredRecents = contacts.filter(c => 
     c.name.toLowerCase().includes(searchQuery.toLowerCase())
   );
 
   return (
-    <div className={`phone-app-container flex h-full w-full select-none text-[13px] rounded-xl overflow-hidden font-sans ${
+    <div ref={rootRef} className={`phone-app-container flex h-full w-full select-none text-[13px] rounded-xl overflow-hidden font-sans ${
       isDarkMode ? "bg-[#F4F4F4] text-gray-800" : "bg-[#F4F4F4] text-gray-800"
     }`} style={{ background: isDarkMode ? "#1e1e1e" : "#f5f5f7" }}>
       
       {/* ── Left Sidebar (List of Recents / Favourites) ── */}
-      <aside className={`w-[340px] flex flex-col shrink-0 border-r ${
+      {(!isCompact || mobileView === "list") && (
+      <aside className={`${isCompact ? "w-full" : "w-[310px] border-r"} flex flex-col shrink-0 ${
         isDarkMode ? "border-white/10 bg-[#1E1E1E]" : "border-black/5 bg-[#F6F6F6]"
       }`}>
         
@@ -298,21 +305,24 @@ export default function PhoneApp({ windowId }) {
               <span>Edit</span>
               <ChevronDown size={12} className="text-gray-400" />
             </button>
-            
-            {/* Rounded Menu/Filter type dropdown */}
-            <button className={`p-1.5 border rounded-full flex items-center justify-center shadow-xs transition ${
-              isDarkMode 
-                ? "border-white/10 bg-white/5 text-gray-200 hover:bg-white/10" 
-                : "border-black/[0.08] bg-white text-gray-700 hover:bg-gray-50"
-            }`} title="Filter Recents">
-              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
-                <line x1="4" y1="6" x2="20" y2="6" />
-                <line x1="6" y1="12" x2="18" y2="12" />
-                <line x1="8" y1="18" x2="16" y2="18" />
-              </svg>
-              <ChevronDown size={11} className="text-gray-400 ml-0.5" />
-            </button>
           </div>
+          {isCompact && (
+            <button
+              onClick={() => {
+                setShowDialer(true);
+                setSelectedContactId(null);
+                setMobileView("detail");
+              }}
+              className={`w-8 h-8 flex items-center justify-center rounded-full border transition ${
+                isDarkMode
+                  ? "border-white/10 bg-white/5 text-gray-200 hover:bg-white/10"
+                  : "border-black/[0.08] bg-white text-gray-700 hover:bg-gray-50"
+              }`}
+              title="Keypad Dialer"
+            >
+              <Grid size={15} />
+            </button>
+          )}
         </div>
 
         {/* Favourites list (5 Friends grid) */}
@@ -324,7 +334,10 @@ export default function PhoneApp({ windowId }) {
                 key={fav.id} 
                 onClick={() => {
                   const matched = contacts.find(c => c.id === fav.id);
-                  if (matched) handleSelectContact(matched);
+                  if (matched) {
+                    handleSelectContact(matched);
+                    if (isCompact) setMobileView("detail");
+                  }
                 }}
                 className="flex flex-col items-center cursor-pointer group text-center"
               >
@@ -360,7 +373,10 @@ export default function PhoneApp({ windowId }) {
             return (
               <React.Fragment key={recent.id}>
                 <div 
-                  onClick={() => handleSelectContact(recent)}
+                  onClick={() => {
+                    handleSelectContact(recent);
+                    if (isCompact) setMobileView("detail");
+                  }}
                   className={`flex items-center justify-between px-3.5 py-2 rounded-xl mb-0.5 cursor-pointer transition-all duration-200 ${
                     isSelected 
                       ? isDarkMode 
@@ -434,14 +450,30 @@ export default function PhoneApp({ windowId }) {
           })}
         </div>
       </aside>
+      )}
 
       {/* ── Right Content Area (Unified Layout) ── */}
+      {(!isCompact || mobileView === "detail" || activeCallContact) && (
       <main className="flex-1 flex flex-col min-w-0 relative h-full">
 
         {/* Header Controls (Right) - Contains Dialpad and Search Bar */}
         <div className="window-drag-handle h-14 flex items-center px-4 shrink-0 justify-between select-none border-b border-black/[0.03] dark:border-white/[0.03]">
-          <div></div> {/* Spacer to align elements to top right */}
-          <div className="flex items-center gap-3">
+          <div className="flex items-center gap-1.5">
+            {isCompact && (
+              <>
+                <TrafficLights windowId={windowId} />
+                <button
+                  type="button"
+                  onClick={() => setMobileView("list")}
+                  className="flex items-center gap-0.5 text-[#007AFF] text-[13px] font-medium px-1 py-1 rounded-lg hover:bg-black/5 dark:hover:bg-white/5"
+                >
+                  <ChevronLeft size={16} />
+                  <span>Recents</span>
+                </button>
+              </>
+            )}
+          </div>
+          <div className="flex items-center gap-2.5">
             {/* Dialer grid Toggle */}
             <button 
               onClick={() => {
@@ -461,20 +493,22 @@ export default function PhoneApp({ windowId }) {
             </button>
 
             {/* Search Input Bar at Top Right */}
-            <div className={`relative flex items-center rounded-full px-3 py-1 border transition ${
-              isDarkMode 
-                ? "bg-white/[0.08] border-white/5 text-gray-300 focus-within:ring-1 focus-within:ring-blue-500/50" 
-                : "bg-[#E5E5E7] border-transparent text-gray-600 focus-within:bg-[#E5E5E7] focus-within:ring-1 focus-within:ring-blue-500/30"
-            }`} style={{ width: "280px" }}>
-              <Search size={13} className="text-gray-400 mr-1.5 shrink-0" />
-              <input 
-                type="text" 
-                placeholder="Search"
-                value={searchQuery}
-                onChange={(e) => setSearchQuery(e.target.value)}
-                className="w-full bg-transparent text-[12px] outline-none placeholder-gray-500 text-inherit"
-              />
-            </div>
+            {!isCompact && (
+              <div className={`relative flex items-center rounded-full px-3 py-1 border transition ${
+                isDarkMode 
+                  ? "bg-white/[0.08] border-white/5 text-gray-300 focus-within:ring-1 focus-within:ring-blue-500/50" 
+                  : "bg-[#E5E5E7] border-transparent text-gray-600 focus-within:bg-[#E5E5E7] focus-within:ring-1 focus-within:ring-blue-500/30"
+              }`} style={{ width: "220px" }}>
+                <Search size={13} className="text-gray-400 mr-1.5 shrink-0" />
+                <input 
+                  type="text" 
+                  placeholder="Search"
+                  value={searchQuery}
+                  onChange={(e) => setSearchQuery(e.target.value)}
+                  className="w-full bg-transparent text-[12px] outline-none placeholder-gray-500 text-inherit"
+                />
+              </div>
+            )}
           </div>
         </div>
 
@@ -695,6 +729,7 @@ export default function PhoneApp({ windowId }) {
           </div>
         )}
       </main>
+      )}
     </div>
   );
 }

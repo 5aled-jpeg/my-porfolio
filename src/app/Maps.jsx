@@ -1,5 +1,6 @@
 import React, { useState, useEffect, useRef } from "react";
 import { useAppStore } from "../store/Appstore";
+import { useWindowCompact } from "../hooks/useWindowCompact";
 import {
   Search, MapPin, Pin, BookOpen, Route, Clock, Star, Navigation,
   Plus, Minus, CloudSun, Landmark, Tent
@@ -132,10 +133,18 @@ function apply3DBuildings(map, darkMode) {
 
 export default function Maps({ windowId }) {
   const isDarkMode = useAppStore((s) => s.isDarkMode);
+  const mapRootRef = useRef(null);
+  const isCompact = useWindowCompact(mapRootRef, 600);
   const [searchQuery, setSearchQuery] = useState("");
   const [searchResults, setSearchResults] = useState([]);
   const [activePresetId, setActivePresetId] = useState("akid_lotfi");
-  const [isSidebarOpen, setIsSidebarOpen] = useState(true);
+  const [isSidebarOpen, setIsSidebarOpen] = useState(() =>
+    typeof window !== "undefined" ? window.innerWidth >= 640 : true
+  );
+
+  useEffect(() => {
+    if (isCompact) setIsSidebarOpen(false);
+  }, [isCompact]);
   const [is3D, setIs3D] = useState(false);
   const [bearing, setBearing] = useState(0);
   const [mapReady, setMapReady] = useState(false);
@@ -370,6 +379,7 @@ export default function Maps({ windowId }) {
 
   return (
     <div
+      ref={mapRootRef}
       className={`maps-container w-full h-full select-none text-[13px] rounded-xl overflow-hidden font-sans relative ${
         isDarkMode ? "bg-[#1E1E1E] text-white" : "bg-white text-gray-800"
       }`}
@@ -382,7 +392,7 @@ export default function Maps({ windowId }) {
       {/* 2. Floating Sidebar Panel */}
       {isSidebarOpen && (
         <aside
-          className={`absolute left-5 top-5 bottom-5 w-[260px] z-10 flex flex-col rounded-3xl border shadow-[0_12px_40px_rgba(0,0,0,0.18)] ${
+          className={`absolute left-3 sm:left-5 top-3 sm:top-5 bottom-3 sm:bottom-5 w-[min(260px,calc(100%-24px))] z-20 flex flex-col rounded-3xl border shadow-[0_12px_40px_rgba(0,0,0,0.18)] ${
             isDarkMode
               ? "border-white/10 bg-[#1E201E]/75 backdrop-blur-xl text-white"
               : "border-black/5 bg-[#f4f7f4]/75 backdrop-blur-xl text-gray-900"
@@ -508,22 +518,29 @@ export default function Maps({ windowId }) {
         </aside>
       )}
 
-      {/* Toggle Sidebar Button when sidebar is hidden */}
+      {/* Toggle Sidebar + Traffic Lights Pill when sidebar is hidden */}
       {!isSidebarOpen && (
-        <button
-          onClick={() => setIsSidebarOpen(true)}
-          className={`absolute left-5 top-5 w-8 h-8 rounded-full z-20 flex items-center justify-center border shadow-md transition ${
+        <div
+          className={`window-drag-handle absolute left-3 top-3 z-20 flex items-center gap-2.5 px-3 py-2 rounded-full border shadow-md backdrop-blur-xl transition ${
             isDarkMode
-              ? "bg-[#1E1E1E] border-white/10 text-white hover:bg-white/[0.08]"
-              : "bg-white border-black/5 text-gray-800 hover:bg-black/[0.04]"
+              ? "bg-[#1E201E]/85 border-white/10 text-white"
+              : "bg-white/90 border-black/10 text-gray-800"
           }`}
-          title="Show Sidebar"
         >
+          <TrafficLights windowId={windowId} />
+          <button
+            onClick={() => setIsSidebarOpen(true)}
+            className={`w-6 h-6 rounded-full flex items-center justify-center transition ${
+              isDarkMode ? "hover:bg-white/10 text-white" : "hover:bg-black/5 text-gray-800"
+            }`}
+            title="Show Sidebar"
+          >
           <svg width="15" height="15" viewBox="0 0 16 16" fill="none" className="currentcolor">
             <rect x="1.5" y="1.5" width="13" height="13" rx="1.5" stroke="currentColor" strokeWidth="1.2" />
             <line x1="5.5" y1="1.5" x2="5.5" y2="14.5" stroke="currentColor" strokeWidth="1.2" />
           </svg>
-        </button>
+          </button>
+        </div>
       )}
 
       {/* 3. Top Center: Scale Widget */}

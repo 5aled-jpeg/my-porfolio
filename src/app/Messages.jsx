@@ -1,6 +1,7 @@
 import React, { useState, useRef, useEffect } from "react";
 import { useAppStore } from "../store/Appstore";
-import { Search, Video, SquarePen, Smile, Volume2, Send, Plus, ChevronRight } from "lucide-react";
+import { useWindowCompact } from "../hooks/useWindowCompact";
+import { Search, Video, SquarePen, Smile, Volume2, Send, Plus, ChevronRight, ChevronLeft } from "lucide-react";
 
 // Traffic lights component
 const TrafficLights = ({ windowId }) => {
@@ -214,19 +215,30 @@ export default function Messages({ windowId }) {
     messagesEndRef.current?.scrollIntoView({ behavior: "smooth" });
   }, [activeChat?.messages?.length]);
 
+  const rootRef = useRef(null);
+  const isCompact = useWindowCompact(rootRef, 560);
+  const [mobileView, setMobileView] = useState("list"); // "list" | "chat"
+
   const filteredConversations = conversations.filter(c => 
     c.name.toLowerCase().includes(searchQuery.toLowerCase())
   );
 
+  const openChatThread = (id) => {
+    setActiveChatId(id);
+    if (isCompact) setMobileView("chat");
+  };
+
   return (
     <div 
+      ref={rootRef}
       className={`messages-container flex h-full w-full select-none text-[13px] rounded-xl overflow-hidden ${
         isDarkMode ? "bg-[#1E1E1E] text-white" : "bg-white text-gray-800"
       }`}
     >
       
       {/* Sidebar */}
-      <aside className={`w-[290px] flex flex-col shrink-0 border-r rounded-xl overflow-hidden ${
+      {(!isCompact || mobileView === "list") && (
+      <aside className={`${isCompact ? "w-full" : "w-[290px] border-r"} flex flex-col shrink-0 rounded-xl overflow-hidden ${
         isDarkMode ? "border-white/10 bg-[#1E1E1E]" : "border-[#E5E5E5] bg-[#F6F6F6]"
       }`}>
         {/* Title bar controls spacer */}
@@ -268,7 +280,7 @@ export default function Messages({ windowId }) {
                   key={contact.id} 
                   onClick={() => {
                     if (conversations.some(c => c.id === contact.id)) {
-                      setActiveChatId(contact.id);
+                      openChatThread(contact.id);
                     } else {
                       // Create new conversation on demand
                       const newChat = {
@@ -283,7 +295,7 @@ export default function Messages({ windowId }) {
                         messages: []
                       };
                       setConversations(prev => [newChat, ...prev]);
-                      setActiveChatId(contact.id);
+                      openChatThread(contact.id);
                     }
                   }}
                   className="flex flex-col items-center cursor-pointer relative group text-center"
@@ -339,7 +351,7 @@ export default function Messages({ windowId }) {
               return (
                 <div 
                   key={chat.id}
-                  onClick={() => setActiveChatId(chat.id)}
+                  onClick={() => openChatThread(chat.id)}
                   className={`flex items-center gap-3 px-4 py-3.5 cursor-pointer border-b ${
                     isDarkMode ? "border-white/5" : "border-black/[0.03]"
                   } ${
@@ -374,21 +386,38 @@ export default function Messages({ windowId }) {
           )}
         </div>
       </aside>
+      )}
 
       {/* Chat Area */}
+      {(!isCompact || mobileView === "chat") && (
       <main className="flex-1 flex flex-col min-w-0 relative h-full rounded-xl overflow-hidden">
         {/* Top Header */}
-        <header className={`window-drag-handle h-[68px] flex items-center justify-between px-6 shrink-0 border-b select-none ${
+        <header className={`window-drag-handle h-[68px] flex items-center justify-between ${isCompact ? "px-3.5" : "px-6"} shrink-0 border-b select-none ${
           isDarkMode ? "border-white/10 bg-[#1E1E1E]" : "border-[#E5E5E5] bg-[#FFFFFF]"
         }`}>
-          {/* Left Compose Button - Circular iMessage Style */}
-          <button className={`w-9 h-9 flex items-center justify-center rounded-full border transition ${
-            isDarkMode 
-              ? "bg-white/[0.04] border-white/10 hover:bg-white/[0.08] text-gray-300" 
-              : "bg-black/[0.04] border-black/5 hover:bg-black/[0.08] text-gray-700"
-          }`} title="New Message">
-            <SquarePen size={16} />
-          </button>
+          {isCompact ? (
+            <div className="flex items-center gap-1.5">
+              <TrafficLights windowId={windowId} />
+              <button
+                type="button"
+                onClick={() => setMobileView("list")}
+                className="flex items-center gap-0.5 text-[#007AFF] text-[13px] font-medium px-1.5 py-1 rounded-lg hover:bg-black/5 dark:hover:bg-white/5"
+                title="Back to Messages"
+              >
+                <ChevronLeft size={17} />
+                <span>Chats</span>
+              </button>
+            </div>
+          ) : (
+            /* Left Compose Button - Circular iMessage Style */
+            <button className={`w-9 h-9 flex items-center justify-center rounded-full border transition ${
+              isDarkMode 
+                ? "bg-white/[0.04] border-white/10 hover:bg-white/[0.08] text-gray-300" 
+                : "bg-black/[0.04] border-black/5 hover:bg-black/[0.08] text-gray-700"
+            }`} title="New Message">
+              <SquarePen size={16} />
+            </button>
+          )}
 
           {/* Active Chat info - Stacked layout matching native iMessage */}
           {activeChat ? (
@@ -589,6 +618,7 @@ export default function Messages({ windowId }) {
         </form>
 
       </main>
+      )}
 
     </div>
   );

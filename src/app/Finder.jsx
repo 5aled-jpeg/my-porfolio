@@ -8,6 +8,7 @@ import Spotify from "./Spotify";
 import Settings from "./Settings";
 import MacGallery from "./Gallary";
 import { ensureSocialMediaFiles, SocialPlatformIcon } from "../constants/socials";
+import { useWindowCompact } from "../hooks/useWindowCompact";
 import {
   Clock,
   Users,
@@ -33,7 +34,8 @@ import {
   Folder,
   Trash2,
   X,
-  Info
+  Info,
+  PanelLeft
 } from "lucide-react";
 
 // Mock folder icons
@@ -378,6 +380,8 @@ export default function Finder({ initialPath = "/icloud", windowId, maximized, i
 
   const scrubberRef = useRef(null);
   const finderRef = useRef(null);
+  const isCompact = useWindowCompact(finderRef, 620);
+  const [mobileSidebarOpen, setMobileSidebarOpen] = useState(false);
 
   // Sync to local storage with initial mount guard
   const isInitialMountRef = useRef(true);
@@ -471,6 +475,7 @@ export default function Finder({ initialPath = "/icloud", windowId, maximized, i
     setHistoryIndex(newHistory.length - 1);
     setCurrentPath(path);
     setSelectedFile(null);
+    setMobileSidebarOpen(false);
   };
 
   const navigateBack = () => {
@@ -1144,13 +1149,32 @@ export default function Finder({ initialPath = "/icloud", windowId, maximized, i
   return (
     <div ref={finderRef} className={`relative flex h-full select-none transition-colors duration-150 ${isDarkMode ? "bg-[#1E1E1E] text-gray-200" : "bg-white text-gray-800"}`} style={{ fontFamily: "-apple-system, BlinkMacSystemFont, 'SF Pro Text', sans-serif" }}>
       
-      {/* Sidebar - frosted translucent styling */}
-      <aside className={`w-52 flex flex-col shrink-0 border-r transition-colors duration-150 ${
-        isDarkMode ? "border-white/10 bg-[#1E1E1E]/95" : "border-[#E5E5E5] bg-[#F3F3F3]/90"
+      {/* Mobile/Narrow Sidebar Backdrop */}
+      {isCompact && mobileSidebarOpen && (
+        <div
+          onClick={() => setMobileSidebarOpen(false)}
+          className="absolute inset-0 bg-black/35 backdrop-blur-[2px] z-30"
+        />
+      )}
+
+      {/* Sidebar - frosted translucent styling (collapses to slide-over drawer on narrow windows) */}
+      {(!isCompact || mobileSidebarOpen) && (
+      <aside className={`${isCompact ? "absolute inset-y-0 left-0 z-40 shadow-2xl w-56" : "w-52"} flex flex-col shrink-0 border-r transition-colors duration-150 ${
+        isDarkMode ? "border-white/10 bg-[#1E1E1E]/95" : "border-[#E5E5E5] bg-[#F3F3F3]/95"
       } backdrop-blur-md`}>
         {/* Window controls spacer */}
-        <div className="window-drag-handle h-12 flex items-center px-4 shrink-0 cursor-grab active:cursor-grabbing">
+        <div className="window-drag-handle h-12 flex items-center justify-between px-4 shrink-0 cursor-grab active:cursor-grabbing">
           <TrafficLights windowId={windowId} />
+          {isCompact && (
+            <button
+              type="button"
+              onClick={() => setMobileSidebarOpen(false)}
+              className={`p-1 rounded-md transition ${isDarkMode ? "hover:bg-white/10 text-gray-300" : "hover:bg-black/5 text-gray-600"}`}
+              title="Close Sidebar"
+            >
+              <X size={15} />
+            </button>
+          )}
         </div>
 
         {/* Sidebar Nav */}
@@ -1283,19 +1307,36 @@ export default function Finder({ initialPath = "/icloud", windowId, maximized, i
           </div>
         </nav>
       </aside>
+      )}
 
       {/* Main Right Side Area */}
       <main className={`flex-1 flex flex-col min-w-0 overflow-hidden transition-colors duration-150 ${
         isDarkMode ? "bg-[#1E1E1E]" : "bg-white"
       }`}>
         {/* Toolbar */}
-        <header className={`window-drag-handle h-12 border-b px-4 flex items-center justify-between shrink-0 select-none cursor-grab active:cursor-grabbing transition-colors duration-150 ${
+        <header className={`window-drag-handle h-12 border-b ${isCompact ? "px-3 gap-2" : "px-4 gap-3"} flex items-center justify-between shrink-0 select-none cursor-grab active:cursor-grabbing transition-colors duration-150 ${
           isDarkMode ? "bg-[#2D2D2D] border-white/10 text-white" : "bg-[#F6F6F6] border-[#E5E5E5] text-gray-800"
         }`}>
           {/* Navigation and Title */}
-          <div className="flex items-center gap-4">
+          <div className={`flex items-center ${isCompact ? "gap-2" : "gap-3"} min-w-0 flex-1`}>
+            {isCompact && (
+              <div className="flex items-center gap-1.5 shrink-0">
+                <TrafficLights windowId={windowId} />
+                <button
+                  type="button"
+                  onClick={() => setMobileSidebarOpen(true)}
+                  className={`p-1.5 rounded-lg transition ${
+                    isDarkMode ? "hover:bg-white/10 text-gray-300" : "hover:bg-black/5 text-gray-600"
+                  }`}
+                  title="Show Sidebar"
+                >
+                  <PanelLeft size={15} />
+                </button>
+              </div>
+            )}
+
             {/* History back/forward buttons */}
-            <div className="flex items-center gap-1.5">
+            <div className="flex items-center gap-0.5 shrink-0">
               <button
                 onClick={navigateBack}
                 disabled={historyIndex <= 0}
@@ -1303,27 +1344,29 @@ export default function Finder({ initialPath = "/icloud", windowId, maximized, i
                   isDarkMode ? "hover:bg-white/5 text-gray-300" : "hover:bg-black/5"
                 }`}
               >
-                <ChevronLeft size={18} />
+                <ChevronLeft size={16} />
               </button>
-              <button
-                onClick={navigateForward}
-                disabled={historyIndex >= history.length - 1}
-                className={`p-1 rounded-lg transition text-[#5F5F5F] disabled:opacity-35 disabled:hover:bg-transparent ${
-                  isDarkMode ? "hover:bg-white/5 text-gray-300" : "hover:bg-black/5"
-                }`}
-              >
-                <ChevronRight size={18} />
-              </button>
+              {!isCompact && (
+                <button
+                  onClick={navigateForward}
+                  disabled={historyIndex >= history.length - 1}
+                  className={`p-1 rounded-lg transition text-[#5F5F5F] disabled:opacity-35 disabled:hover:bg-transparent ${
+                    isDarkMode ? "hover:bg-white/5 text-gray-300" : "hover:bg-black/5"
+                  }`}
+                >
+                  <ChevronRight size={16} />
+                </button>
+              )}
             </div>
 
             {/* Title */}
-            <span className={`text-[14px] font-semibold ${isDarkMode ? "text-white" : "text-gray-800"}`}>
+            <span className={`text-[13.5px] font-semibold truncate whitespace-nowrap min-w-0 ${isDarkMode ? "text-white" : "text-gray-800"}`}>
               {getPathDisplayName(currentPath)}
             </span>
           </div>
 
           {/* View Toggles & Actions */}
-          <div className="flex items-center gap-4">
+          <div className={`flex items-center ${isCompact ? "gap-1.5" : "gap-3"} shrink-0`}>
             {/* View Mode controls */}
             <div className={`flex items-center border p-0.5 shrink-0 shadow-sm rounded-xl transition ${
               isDarkMode ? "border-white/10 bg-[#1E1E1E]" : "border-[#D5D5D5] bg-[#EBEBEB]"
@@ -1350,123 +1393,134 @@ export default function Finder({ initialPath = "/icloud", windowId, maximized, i
               >
                 <List size={13} />
               </button>
-              <button
-                onClick={() => setViewMode("column")}
-                className={`p-1 rounded-lg transition ${
-                  viewMode === "column" 
-                    ? (isDarkMode ? "bg-[#2D2D2D] text-white shadow-md" : "bg-white shadow-sm text-gray-800") 
-                    : (isDarkMode ? "text-gray-400 hover:text-white" : "text-gray-500 hover:text-gray-800")
-                }`}
-                title="Column View"
-              >
-                <Columns3 size={13} />
-              </button>
-              <button
-                onClick={() => setViewMode("gallery")}
-                className={`p-1 rounded-lg transition ${
-                  viewMode === "gallery" 
-                    ? (isDarkMode ? "bg-[#2D2D2D] text-white shadow-md" : "bg-white shadow-sm text-gray-800") 
-                    : (isDarkMode ? "text-gray-400 hover:text-white" : "text-gray-500 hover:text-gray-800")
-                }`}
-                title="Gallery View"
-              >
-                <ImageIcon size={13} />
-              </button>
+              {!isCompact && (
+                <>
+                  <button
+                    onClick={() => setViewMode("column")}
+                    className={`p-1 rounded-lg transition ${
+                      viewMode === "column" 
+                        ? (isDarkMode ? "bg-[#2D2D2D] text-white shadow-md" : "bg-white shadow-sm text-gray-800") 
+                        : (isDarkMode ? "text-gray-400 hover:text-white" : "text-gray-500 hover:text-gray-800")
+                    }`}
+                    title="Column View"
+                  >
+                    <Columns3 size={13} />
+                  </button>
+                  <button
+                    onClick={() => setViewMode("gallery")}
+                    className={`p-1 rounded-lg transition ${
+                      viewMode === "gallery" 
+                        ? (isDarkMode ? "bg-[#2D2D2D] text-white shadow-md" : "bg-white shadow-sm text-gray-800") 
+                        : (isDarkMode ? "text-gray-400 hover:text-white" : "text-gray-500 hover:text-gray-800")
+                    }`}
+                    title="Gallery View"
+                  >
+                    <ImageIcon size={13} />
+                  </button>
+                </>
+              )}
             </div>
 
-            {/* Layout menu dropdown */}
-            <button className={`flex items-center gap-0.5 border rounded-lg px-1.5 py-1 text-[11px] transition ${
-              isDarkMode ? "border-white/10 hover:bg-white/5 text-gray-300" : "border-[#D5D5D5] hover:bg-black/5 text-gray-700"
-            }`}>
-              <LayoutGrid size={13} />
-              <ChevronDown size={10} />
-            </button>
+            {!isCompact && (
+              <>
+                {/* Layout menu dropdown */}
+                <button className={`flex items-center gap-0.5 border rounded-lg px-1.5 py-1 text-[11px] transition ${
+                  isDarkMode ? "border-white/10 hover:bg-white/5 text-gray-300" : "border-[#D5D5D5] hover:bg-black/5 text-gray-700"
+                }`}>
+                  <LayoutGrid size={13} />
+                  <ChevronDown size={10} />
+                </button>
 
-            {/* Actions group */}
-            <div className="flex items-center gap-1.5">
-              <button className={`p-1.5 border rounded-lg transition ${
-                isDarkMode ? "border-white/10 hover:bg-white/5 text-gray-300" : "border-[#D5D5D5] hover:bg-black/5 text-gray-600"
-              }`}>
-                <Share size={14} />
-              </button>
-              <button className={`p-1.5 border rounded-lg transition ${
-                isDarkMode ? "border-white/10 hover:bg-white/5 text-gray-300" : "border-[#D5D5D5] hover:bg-black/5 text-gray-600"
-              }`}>
-                <Tag size={14} />
-              </button>
-              <div className="relative shrink-0 flex items-center">
-                <button 
-                  onClick={(e) => { e.stopPropagation(); setShowActionsDropdown(!showActionsDropdown); }} 
-                  className={`p-1.5 border rounded-lg transition ${
+                {/* Actions group */}
+                <div className="flex items-center gap-1.5">
+                  <button className={`p-1.5 border rounded-lg transition ${
                     isDarkMode ? "border-white/10 hover:bg-white/5 text-gray-300" : "border-[#D5D5D5] hover:bg-black/5 text-gray-600"
+                  }`}>
+                    <Share size={14} />
+                  </button>
+                  <button className={`p-1.5 border rounded-lg transition ${
+                    isDarkMode ? "border-white/10 hover:bg-white/5 text-gray-300" : "border-[#D5D5D5] hover:bg-black/5 text-gray-600"
+                  }`}>
+                    <Tag size={14} />
+                  </button>
+                </div>
+              </>
+            )}
+
+            <div className="relative shrink-0 flex items-center">
+              <button 
+                onClick={(e) => { e.stopPropagation(); setShowActionsDropdown(!showActionsDropdown); }} 
+                className={`p-1.5 border rounded-lg transition ${
+                  isDarkMode ? "border-white/10 hover:bg-white/5 text-gray-300" : "border-[#D5D5D5] hover:bg-black/5 text-gray-600"
+                }`}
+              >
+                <Ellipsis size={14} />
+              </button>
+              {showActionsDropdown && (
+                <div 
+                  onClick={(e) => e.stopPropagation()} 
+                  className={`absolute right-0 top-9 w-40 border rounded-lg shadow-lg py-1 z-50 text-[12px] ${
+                    isDarkMode ? "bg-[#1E1E1E] border-white/10 text-gray-300" : "bg-white border-[#D5D5D5] text-gray-700"
                   }`}
                 >
-                  <Ellipsis size={14} />
-                </button>
-                {showActionsDropdown && (
-                  <div 
-                    onClick={(e) => e.stopPropagation()} 
-                    className={`absolute right-0 top-9 w-40 border rounded-lg shadow-lg py-1 z-50 text-[12px] ${
-                      isDarkMode ? "bg-[#1E1E1E] border-white/10 text-gray-300" : "bg-white border-[#D5D5D5] text-gray-700"
+                  <button onClick={() => { handleCreateFolder(); setShowActionsDropdown(false); }} className={`w-full text-left px-3 py-1.5 ${isDarkMode ? "hover:bg-blue-600 hover:text-white" : "hover:bg-[#007AFF] hover:text-white"}`}>New Folder</button>
+                  <button onClick={() => { handleCreateFile(); setShowActionsDropdown(false); }} className={`w-full text-left px-3 py-1.5 ${isDarkMode ? "hover:bg-blue-600 hover:text-white" : "hover:bg-[#007AFF] hover:text-white"}`}>New File</button>
+                  <div className={`border-t my-1 ${isDarkMode ? "border-white/10" : "border-[#E5E5E5]"}`}></div>
+                  <button 
+                    disabled={!selectedFile} 
+                    onClick={() => { handleCopy(selectedFile); setShowActionsDropdown(false); }} 
+                    className={`w-full text-left px-3 py-1.5 disabled:opacity-40 disabled:hover:bg-transparent ${
+                      isDarkMode ? "hover:bg-blue-600 hover:text-white disabled:hover:text-gray-400" : "hover:bg-[#007AFF] hover:text-white disabled:hover:text-gray-700"
                     }`}
                   >
-                    <button onClick={() => { handleCreateFolder(); setShowActionsDropdown(false); }} className={`w-full text-left px-3 py-1.5 ${isDarkMode ? "hover:bg-blue-600 hover:text-white" : "hover:bg-[#007AFF] hover:text-white"}`}>New Folder</button>
-                    <button onClick={() => { handleCreateFile(); setShowActionsDropdown(false); }} className={`w-full text-left px-3 py-1.5 ${isDarkMode ? "hover:bg-blue-600 hover:text-white" : "hover:bg-[#007AFF] hover:text-white"}`}>New File</button>
-                    <div className={`border-t my-1 ${isDarkMode ? "border-white/10" : "border-[#E5E5E5]"}`}></div>
-                    <button 
-                      disabled={!selectedFile} 
-                      onClick={() => { handleCopy(selectedFile); setShowActionsDropdown(false); }} 
-                      className={`w-full text-left px-3 py-1.5 disabled:opacity-40 disabled:hover:bg-transparent ${
-                        isDarkMode ? "hover:bg-blue-600 hover:text-white disabled:hover:text-gray-400" : "hover:bg-[#007AFF] hover:text-white disabled:hover:text-gray-700"
-                      }`}
-                    >
-                      Copy
-                    </button>
-                    <button 
-                      disabled={!selectedFile} 
-                      onClick={() => { handleCut(selectedFile); setShowActionsDropdown(false); }} 
-                      className={`w-full text-left px-3 py-1.5 disabled:opacity-40 disabled:hover:bg-transparent ${
-                        isDarkMode ? "hover:bg-blue-600 hover:text-white disabled:hover:text-gray-400" : "hover:bg-[#007AFF] hover:text-white disabled:hover:text-gray-700"
-                      }`}
-                    >
-                      Cut (Move)
-                    </button>
-                    <button 
-                      disabled={!clipboard} 
-                      onClick={() => { handlePaste(); setShowActionsDropdown(false); }} 
-                      className={`w-full text-left px-3 py-1.5 disabled:opacity-40 disabled:hover:bg-transparent ${
-                        isDarkMode ? "hover:bg-blue-600 hover:text-white disabled:hover:text-gray-400" : "hover:bg-[#007AFF] hover:text-white disabled:hover:text-gray-700"
-                      }`}
-                    >
-                      Paste
-                    </button>
-                    {selectedFile && (
-                      <>
-                        <div className={`border-t my-1 ${isDarkMode ? "border-white/10" : "border-[#E5E5E5]"}`}></div>
-                        <button onClick={() => { handleRename(selectedFile); setShowActionsDropdown(false); }} className={`w-full text-left px-3 py-1.5 ${isDarkMode ? "hover:bg-blue-600 hover:text-white" : "hover:bg-[#007AFF] hover:text-white"}`}>Rename</button>
-                        <button onClick={() => { deleteFile(selectedFile.id); setShowActionsDropdown(false); }} className="w-full text-left px-3 py-1.5 text-red-500 hover:bg-red-50 hover:text-red-600">Delete</button>
-                      </>
-                    )}
-                  </div>
-                )}
-              </div>
+                    Copy
+                  </button>
+                  <button 
+                    disabled={!selectedFile} 
+                    onClick={() => { handleCut(selectedFile); setShowActionsDropdown(false); }} 
+                    className={`w-full text-left px-3 py-1.5 disabled:opacity-40 disabled:hover:bg-transparent ${
+                      isDarkMode ? "hover:bg-blue-600 hover:text-white disabled:hover:text-gray-400" : "hover:bg-[#007AFF] hover:text-white disabled:hover:text-gray-700"
+                    }`}
+                  >
+                    Cut (Move)
+                  </button>
+                  <button 
+                    disabled={!clipboard} 
+                    onClick={() => { handlePaste(); setShowActionsDropdown(false); }} 
+                    className={`w-full text-left px-3 py-1.5 disabled:opacity-40 disabled:hover:bg-transparent ${
+                      isDarkMode ? "hover:bg-blue-600 hover:text-white disabled:hover:text-gray-400" : "hover:bg-[#007AFF] hover:text-white disabled:hover:text-gray-700"
+                    }`}
+                  >
+                    Paste
+                  </button>
+                  {selectedFile && (
+                    <>
+                      <div className={`border-t my-1 ${isDarkMode ? "border-white/10" : "border-[#E5E5E5]"}`}></div>
+                      <button onClick={() => { handleRename(selectedFile); setShowActionsDropdown(false); }} className={`w-full text-left px-3 py-1.5 ${isDarkMode ? "hover:bg-blue-600 hover:text-white" : "hover:bg-[#007AFF] hover:text-white"}`}>Rename</button>
+                      <button onClick={() => { deleteFile(selectedFile.id); setShowActionsDropdown(false); }} className="w-full text-left px-3 py-1.5 text-red-500 hover:bg-red-50 hover:text-red-600">Delete</button>
+                    </>
+                  )}
+                </div>
+              )}
             </div>
 
-            {/* Search bar */}
-            <div className="relative flex items-center shrink-0">
-              <Search className="absolute left-2.5 text-gray-400 pointer-events-none" size={13} />
-              <input
-                type="text"
-                placeholder="Search"
-                value={searchQuery}
-                onChange={(e) => setSearchQuery(e.target.value)}
-                className={`w-40 pl-8 pr-2.5 py-1 text-[11px] rounded-full border transition ${
-                  isDarkMode 
-                    ? "bg-[#1E1E1E] border-white/10 text-white focus:bg-[#2D2D2D] focus:ring-blue-500" 
-                    : "bg-[#EAEAEA] border-[#D0D0D0] text-gray-800 focus:bg-white focus:ring-blue-400"
-                }`}
-              />
-            </div>
+            {/* Search bar (hidden on narrow windows so toolbar never wraps or clips) */}
+            {!isCompact && (
+              <div className="relative flex items-center shrink-0">
+                <Search className="absolute left-2.5 text-gray-400 pointer-events-none" size={13} />
+                <input
+                  type="text"
+                  placeholder="Search"
+                  value={searchQuery}
+                  onChange={(e) => setSearchQuery(e.target.value)}
+                  className={`w-36 pl-8 pr-2.5 py-1 text-[11px] rounded-full border transition ${
+                    isDarkMode 
+                      ? "bg-[#1E1E1E] border-white/10 text-white focus:bg-[#2D2D2D] focus:ring-blue-500" 
+                      : "bg-[#EAEAEA] border-[#D0D0D0] text-gray-800 focus:bg-white focus:ring-blue-400"
+                  }`}
+                />
+              </div>
+            )}
           </div>
         </header>
 
@@ -1480,7 +1534,7 @@ export default function Finder({ initialPath = "/icloud", windowId, maximized, i
             onDragOver={(e) => { e.preventDefault(); setIsDraggingOver(true); }}
             onDragLeave={() => setIsDraggingOver(false)}
             onDrop={handleDrop}
-            className={`flex-1 flex flex-col min-w-0 overflow-y-auto relative transition-colors duration-150 ${
+            className={`flex-1 flex flex-col min-w-0 overflow-y-auto notes-no-scrollbar relative transition-colors duration-150 ${
               isDarkMode ? "bg-[#121212]" : "bg-white"
             } ${
               isDraggingOver ? "ring-4 ring-blue-400 ring-inset bg-blue-50/20 animate-pulse" : ""

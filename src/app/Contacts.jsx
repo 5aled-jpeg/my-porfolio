@@ -1,5 +1,6 @@
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useRef } from "react";
 import { useAppStore } from "../store/Appstore";
+import { useWindowCompact } from "../hooks/useWindowCompact";
 import { 
   MessageSquare, 
   Phone, 
@@ -8,6 +9,7 @@ import {
   Search, 
   Plus, 
   ChevronRight, 
+  ChevronLeft,
   X,
   Check,
   MapPin,
@@ -299,31 +301,52 @@ export default function ContactsApp({ windowId }) {
     return lightPart || "bg-gray-200";
   };
 
+  const rootRef = useRef(null);
+  const isCompact = useWindowCompact(rootRef, 560);
+  const [mobileView, setMobileView] = useState("list"); // "list" | "detail"
+
   return (
-    <div className={`flex h-full w-full select-none text-[13px] font-sans rounded-b-xl overflow-hidden ${
+    <div ref={rootRef} className={`flex h-full w-full select-none text-[13px] font-sans rounded-b-xl overflow-hidden ${
       isDarkMode ? "bg-[#1E1E1E] text-white" : "bg-white text-gray-800"
     }`}>
       
-      {/* ── 1. Sidebar Panel (Split Layout Left) ── */}
-      {isSidebarOpen && (
-        <aside className={`w-[50%] flex flex-col shrink-0 border-r ${
+      {/* ── 1. Sidebar Panel (Split Layout Left; full-width list on narrow/phone) ── */}
+      {((!isCompact && isSidebarOpen) || (isCompact && mobileView === "list")) && (
+        <aside className={`${isCompact ? "w-full" : "w-[44%] max-w-[280px] border-r"} flex flex-col shrink-0 ${
           isDarkMode ? "border-white/10 bg-[#1E1E1E]" : "border-black/[0.08] bg-[#F6F6F6]"
         }`}>
           {/* Header Controls (Left) */}
-          <div className="window-drag-handle h-12 flex items-center px-4 shrink-0 select-none">
-            <TrafficLights windowId={windowId} />
-            <button 
-              onClick={() => setIsSidebarOpen(false)}
-              className={`p-1.5 rounded-full flex items-center justify-center border transition ${
-                isDarkMode ? "hover:bg-white/5 border-white/5 text-gray-400" : "hover:bg-black/5 border-black/[0.05] text-gray-600"
-              }`}
-              title="Hide Sidebar"
-            >
-              <svg width="15" height="15" viewBox="0 0 18 15" fill="none" xmlns="http://www.w3.org/2000/svg">
-                <rect x="0.5" y="0.5" width="17" height="14" rx="2.5" stroke="currentColor" strokeWidth="1.2" />
-                <line x1="5.5" y1="0.5" x2="5.5" y2="14.5" stroke="currentColor" strokeWidth="1.2" />
-              </svg>
-            </button>
+          <div className="window-drag-handle h-12 flex items-center justify-between px-4 shrink-0 select-none">
+            <div className="flex items-center gap-2">
+              <TrafficLights windowId={windowId} />
+              {isCompact && <span className="text-[14px] font-semibold">Contacts</span>}
+            </div>
+            {!isCompact ? (
+              <button 
+                onClick={() => setIsSidebarOpen(false)}
+                className={`p-1.5 rounded-full flex items-center justify-center border transition ${
+                  isDarkMode ? "hover:bg-white/5 border-white/5 text-gray-400" : "hover:bg-black/5 border-black/[0.05] text-gray-600"
+                }`}
+                title="Hide Sidebar"
+              >
+                <svg width="15" height="15" viewBox="0 0 18 15" fill="none" xmlns="http://www.w3.org/2000/svg">
+                  <rect x="0.5" y="0.5" width="17" height="14" rx="2.5" stroke="currentColor" strokeWidth="1.2" />
+                  <line x1="5.5" y1="0.5" x2="5.5" y2="14.5" stroke="currentColor" strokeWidth="1.2" />
+                </svg>
+              </button>
+            ) : (
+              <button
+                onClick={handleOpenCreateModal}
+                className={`w-7 h-7 rounded-full flex items-center justify-center border transition ${
+                  isDarkMode
+                    ? "border-white/10 bg-white/5 hover:bg-white/10 text-white"
+                    : "border-black/[0.08] bg-white hover:bg-gray-50 text-gray-700"
+                }`}
+                title="Add Contact"
+              >
+                <Plus size={14} />
+              </button>
+            )}
           </div>
 
           {/* Contact scroll list */}
@@ -337,7 +360,10 @@ export default function ContactsApp({ windowId }) {
                     return (
                       <div
                         key={contact.id}
-                        onClick={() => setSelectedId(contact.id)}
+                        onClick={() => {
+                          setSelectedId(contact.id);
+                          if (isCompact) setMobileView("detail");
+                        }}
                         className={`flex items-center gap-3 px-3 py-2 rounded-xl cursor-pointer transition ${
                           isSelected 
                             ? "bg-[#007AFF] text-white shadow-2xs" 
@@ -364,15 +390,28 @@ export default function ContactsApp({ windowId }) {
       )}
 
       {/* ── 2. Main Right Details Area ── */}
+      {(!isCompact || mobileView === "detail") && (
       <main className="flex-1 flex flex-col min-w-0 h-full relative overflow-hidden">
         
         {/* Header toolbar */}
-        <div className={`window-drag-handle h-12 border-b flex items-center justify-between px-6 shrink-0 select-none ${
+        <div className={`window-drag-handle h-12 border-b flex items-center justify-between ${isCompact ? "px-3.5" : "px-6"} shrink-0 select-none ${
           isDarkMode ? "border-white/10 bg-[#1E1E1E]" : "border-black/[0.08] bg-[#F6F6F6]"
         }`}>
           {/* Left: Sidebar restore toggle and Traffic Lights */}
           <div className="flex items-center gap-2">
-            {!isSidebarOpen && (
+            {isCompact ? (
+              <>
+                <TrafficLights windowId={windowId} />
+                <button
+                  type="button"
+                  onClick={() => setMobileView("list")}
+                  className="flex items-center gap-0.5 text-[#007AFF] text-[13px] font-medium px-1 py-1 rounded-lg hover:bg-black/5 dark:hover:bg-white/5"
+                >
+                  <ChevronLeft size={16} />
+                  <span>Contacts</span>
+                </button>
+              </>
+            ) : !isSidebarOpen && (
               <>
                 <TrafficLights windowId={windowId} />
                 <button 
@@ -421,20 +460,22 @@ export default function ContactsApp({ windowId }) {
             </button>
 
             {/* Search input bar */}
-            <div className={`relative flex items-center rounded-full px-3 py-1 border transition ${
-              isDarkMode 
-                ? "bg-white/[0.08] border-white/5 text-gray-300 focus-within:ring-1 focus-within:ring-blue-500/50" 
-                : "bg-[#E5E5E7] border-transparent text-gray-600 focus-within:bg-[#E5E5E7] focus-within:ring-1 focus-within:ring-blue-500/30"
-            }`} style={{ width: "220px" }}>
-              <Search size={13} className="text-gray-400 mr-1.5 shrink-0" />
-              <input 
-                type="text" 
-                placeholder="Search"
-                value={searchQuery}
-                onChange={(e) => setSearchQuery(e.target.value)}
-                className="w-full bg-transparent text-[11px] outline-none placeholder-gray-500 text-inherit"
-              />
-            </div>
+            {!isCompact && (
+              <div className={`relative flex items-center rounded-full px-3 py-1 border transition ${
+                isDarkMode 
+                  ? "bg-white/[0.08] border-white/5 text-gray-300 focus-within:ring-1 focus-within:ring-blue-500/50" 
+                  : "bg-[#E5E5E7] border-transparent text-gray-600 focus-within:bg-[#E5E5E7] focus-within:ring-1 focus-within:ring-blue-500/30"
+              }`} style={{ width: "220px" }}>
+                <Search size={13} className="text-gray-400 mr-1.5 shrink-0" />
+                <input 
+                  type="text" 
+                  placeholder="Search"
+                  value={searchQuery}
+                  onChange={(e) => setSearchQuery(e.target.value)}
+                  className="w-full bg-transparent text-[11px] outline-none placeholder-gray-500 text-inherit"
+                />
+              </div>
+            )}
           </div>
         </div>
 
@@ -571,6 +612,7 @@ export default function ContactsApp({ windowId }) {
           )}
         </div>
       </main>
+      )}
 
       {/* ── 3. Create / Edit Contact Modal Dialog ── */}
       {showModal && (
