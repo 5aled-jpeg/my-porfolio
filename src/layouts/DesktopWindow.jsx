@@ -18,7 +18,9 @@ import GlassMusicPlayerWidget from "../components/widgets/GlassMusicPlayerWidget
 import GlassGitHubContributionsWidget from "../components/widgets/GlassGitHubContributionsWidget";
 import GlassProjectsFolderWidget from "../components/widgets/GlassProjectsFolderWidget";
 import HandwrittenCallout from "../components/ui/HandwrittenCallout";
+import { AboutMeOverlay } from "../components/ui/ScrollReveal";
 import { ensureSocialMediaFiles, SocialPlatformIcon } from "../constants/socials";
+import { ABOUT_ME_FILE_ID, ABOUT_ME_TEXT, ensureAboutMeFile } from "../constants/aboutMe";
 import { FiX } from "react-icons/fi";
 
 export default function Desktop({ setStage, isLocked = false }) {
@@ -65,8 +67,10 @@ export default function Desktop({ setStage, isLocked = false }) {
   });
   const [desktopFiles, setDesktopFiles] = useState(() => {
     const raw = JSON.parse(localStorage.getItem("os_desktop_files") || "[]");
-    return ensureSocialMediaFiles(raw).files;
+    const withSocials = ensureSocialMediaFiles(raw).files;
+    return ensureAboutMeFile(withSocials).files;
   });
+  const [showAboutMe, setShowAboutMe] = useState(false);
   const [showIcons, setShowIcons] = useState(() => {
     return localStorage.getItem("desktop_show_icons") !== "false";
   });
@@ -359,6 +363,10 @@ export default function Desktop({ setStage, isLocked = false }) {
       setIsCutMode(localStorage.getItem("os_is_cut_mode") === "true");
     };
 
+    const handleOpenAboutMe = () => {
+      setShowAboutMe(true);
+    };
+
     window.addEventListener('wallpaperChanged', handleWallpaperChange);
     window.addEventListener('os_folder_created', handleFolderCreated);
     window.addEventListener('os_file_created', handleFileCreated);
@@ -368,6 +376,7 @@ export default function Desktop({ setStage, isLocked = false }) {
     window.addEventListener('os_file_restored', handleFileRestored);
     window.addEventListener('os_desktop_sync', handleDesktopSync);
     window.addEventListener('os_clipboard_sync', handleClipboardSync);
+    window.addEventListener('os_open_about_me', handleOpenAboutMe);
     
     // Also listen for storage events (for cross-tab support)
     window.addEventListener('storage', (e) => {
@@ -386,6 +395,7 @@ export default function Desktop({ setStage, isLocked = false }) {
       window.removeEventListener('os_file_restored', handleFileRestored);
       window.removeEventListener('os_desktop_sync', handleDesktopSync);
       window.removeEventListener('os_clipboard_sync', handleClipboardSync);
+      window.removeEventListener('os_open_about_me', handleOpenAboutMe);
     };
   }, []);
 
@@ -539,6 +549,10 @@ export default function Desktop({ setStage, isLocked = false }) {
   };
 
   const handleItemDoubleClick = (item) => {
+    if (item.type === "about_me" || item.id === ABOUT_ME_FILE_ID) {
+      setShowAboutMe(true);
+      return;
+    }
     if (item.type === "folder") {
       openApp("Finder", <Finder initialPath={`/desktop/${item.id}`} />);
     } else if (item.type === "social_link") {
@@ -815,16 +829,25 @@ export default function Desktop({ setStage, isLocked = false }) {
             <div className="absolute inset-0 pointer-events-none">
               {allDesktopItems.map((item, index) => {
                 const useCompactFolder = responsiveLayout.isCompact && responsiveLayout.folderPos && index === 0;
+                const useCompactSecond = responsiveLayout.isCompact && responsiveLayout.folderPos && index === 1;
                 const itemX = useCompactFolder
                   ? responsiveLayout.folderPos.x
-                  : item.x !== undefined
-                    ? item.x
-                    : 16 + index * 100;
+                  : useCompactSecond
+                    ? (responsiveLayout.mode === "portrait"
+                        ? Math.max(8, responsiveLayout.folderPos.x - 84)
+                        : responsiveLayout.folderPos.x)
+                    : item.x !== undefined
+                      ? item.x
+                      : 16 + index * 100;
                 const itemY = useCompactFolder
                   ? responsiveLayout.folderPos.y
-                  : item.y !== undefined
-                    ? item.y
-                    : 32 + index * 100;
+                  : useCompactSecond
+                    ? (responsiveLayout.mode === "portrait"
+                        ? responsiveLayout.folderPos.y
+                        : responsiveLayout.folderPos.y + Math.round(92 * responsiveLayout.folderScale))
+                    : item.y !== undefined
+                      ? item.y
+                      : 32 + index * 100;
                 const itemScale = responsiveLayout.isCompact ? responsiveLayout.folderScale : 1;
                 const isCut = isCutMode && clipboard && clipboard.some(c => c.id === item.id);
                 return (
@@ -916,6 +939,13 @@ export default function Desktop({ setStage, isLocked = false }) {
           )}
 
           <Dock />
+
+          {/* Chromeless blurred ScrollReveal overlay for about me.txt */}
+          <AboutMeOverlay
+            isOpen={showAboutMe}
+            onClose={() => setShowAboutMe(false)}
+            text={ABOUT_ME_TEXT}
+          />
         </>
       )}
 

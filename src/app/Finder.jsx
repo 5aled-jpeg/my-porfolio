@@ -8,6 +8,7 @@ import Spotify from "./Spotify";
 import Settings from "./Settings";
 import MacGallery from "./Gallary";
 import { ensureSocialMediaFiles, SocialPlatformIcon } from "../constants/socials";
+import { ABOUT_ME_FILE_ID, ensureAboutMeFile } from "../constants/aboutMe";
 import { FAVORITE_GAMES } from "../constants/games";
 import { useWindowCompact } from "../hooks/useWindowCompact";
 import {
@@ -352,7 +353,8 @@ export default function Finder({ initialPath = "/desktop", windowId, maximized, 
   });
   const [desktopFiles, setDesktopFiles] = useState(() => {
     const raw = JSON.parse(localStorage.getItem("os_desktop_files") || "[]");
-    return ensureSocialMediaFiles(raw).files;
+    const withSocials = ensureSocialMediaFiles(raw).files;
+    return ensureAboutMeFile(withSocials).files;
   });
   const [icloudFiles, setIcloudFiles] = useState(() => {
     const saved = localStorage.getItem("os_icloud_files");
@@ -1062,7 +1064,7 @@ export default function Finder({ initialPath = "/desktop", windowId, maximized, 
         />
       );
     }
-    if (file.type === "document") {
+    if (file.type === "document" || file.type === "about_me") {
       return (
         <img
           src="https://s3.macosicons.com/macosicons/icons/aExwB3ULuk/lowResPngFile_a819aac512e7261fee3310f1bbdaada7_aExwB3ULuk.png"
@@ -1091,6 +1093,10 @@ export default function Finder({ initialPath = "/desktop", windowId, maximized, 
   };
 
   const handleOpenFile = (file) => {
+    if (file.type === "about_me" || file.id === ABOUT_ME_FILE_ID) {
+      window.dispatchEvent(new CustomEvent("os_open_about_me"));
+      return;
+    }
     if (file.type === "folder") {
       handleOpenFolder(file);
     } else if (file.type === "social_link") {
