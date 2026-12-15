@@ -76,4 +76,32 @@ export const songs = [
     img: "https://is1-ssl.mzstatic.com/image/thumb/Music115/v4/55/14/1e/55141e73-ca2e-78bd-8450-94d5dd4be5ae/00013431472629.rgb.jpg/600x600bb.jpg",
     spotifyUrl: "https://open.spotify.com/track/0LBCU02XM6DlOT41Ms37Za",
   },
+  {
+    title: "Ride",
+    artist: "Twenty One Pilots",
+    src: "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/a5/ae/5a/a5ae5a7b-7c4e-7100-9deb-a76b1c135938/mzaf_17639656187741755654.plus.aac.p.m4a",
+    img: "https://is1-ssl.mzstatic.com/image/thumb/Music211/v4/8e/e2/89/8ee28904-0821-610d-5011-a61845f62756/075679926951.jpg/600x600bb.jpg",
+    spotifyUrl: "https://open.spotify.com/track/2Z8WuEywRWYTKe1NybPQEW",
+  },
+  {
+    title: "Ocarina Of Time Theme",
+    artist: "Gaming World",
+    src: "https://p.scdn.co/mp3-preview/564cafb8cba9fab7fcaab7ab7eaef8b9a9ab9ba1",
+    img: "https://image-cdn-fa.spotifycdn.com/image/ab67616d0000b2736d31dcf753e832633bca90b6",
+    spotifyUrl: "https://open.spotify.com/track/0Vz7iih7UkxQCSmUEKsgrO",
+  },
+  {
+    title: "Sex, Drugs, Etc.",
+    artist: "Beach Weather",
+    src: "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/87/52/44/87524482-e1b0-159a-a254-50d540feaa2a/mzaf_1605272030647816641.plus.aac.p.m4a",
+    img: "https://is1-ssl.mzstatic.com/image/thumb/Music122/v4/6e/1a/79/6e1a797b-5049-06d9-e8b5-4b8c987dc27c/3614971458486.jpg/600x600bb.jpg",
+    spotifyUrl: "https://open.spotify.com/track/7MlDNspYwfqnHxORufupwq",
+  },
+  {
+    title: "Sprinter",
+    artist: "Dave, Central Cee",
+    src: "https://p.scdn.co/mp3-preview/77c52fea9f2704d899bdf5b5394c4555eb0ce2f9",
+    img: "https://image-cdn-fa.spotifycdn.com/image/ab67616d0000b273dd9f1f94f2f9a10310a3d525",
+    spotifyUrl: "https://open.spotify.com/track/6NYbDTmstd7JSUWl2hVBqR",
+  },
 ];

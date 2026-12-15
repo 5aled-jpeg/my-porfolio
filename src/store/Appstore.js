@@ -1,8 +1,28 @@
 import { create } from "zustand";
 import { songs } from "../constants/songs";
 
+// Pick a random starting track on every visit, avoiding back-to-back repeats across refreshes
+function pickRandomInitialTrackIndex(count) {
+  if (count <= 1) return 0;
+  let lastIndex = -1;
+  try {
+    const saved = localStorage.getItem("os_last_initial_track_idx");
+    if (saved !== null) lastIndex = parseInt(saved, 10);
+  } catch {}
+  let idx;
+  do {
+    idx = Math.floor(Math.random() * count);
+  } while (idx === lastIndex);
+  try {
+    localStorage.setItem("os_last_initial_track_idx", String(idx));
+  } catch {}
+  return idx;
+}
+
+const initialTrackIndex = pickRandomInitialTrackIndex(songs.length);
+
 // Single shared audio engine for the entire OS (Music App, Vinyl Widget, Control Center, Lock Screen)
-export const audioInstance = new Audio(songs[0]?.src || "");
+export const audioInstance = new Audio(songs[initialTrackIndex]?.src || "");
 audioInstance.crossOrigin = "anonymous";
 audioInstance.preload = "metadata";
 audioInstance.volume = 0.75;
@@ -62,14 +82,14 @@ export const useAppStore = create((set, get) => ({
   isLocked: false,
   isDarkMode: localStorage.getItem("os_dark_mode") === "true",
 
-  // Unified Audio Playback State
-  currentTrackIndex: 0,
-  currentTrack: songs[0],
+  // Unified Audio Playback State (random starting track + shuffle on by default)
+  currentTrackIndex: initialTrackIndex,
+  currentTrack: songs[initialTrackIndex] || songs[0],
   isAudioPlaying: false,
   audioCurrentTime: 0,
   audioDuration: 0,
   audioVolume: 0.75,
-  isShuffle: false,
+  isShuffle: true,
   loopMode: "off", // 'off' | 'all' | 'one'
   trackDirection: null, // 'next' | 'prev' | null
   trackChangeTick: 0,
