@@ -84,6 +84,7 @@ export function HandwrittenSignature({
   className = "",
 }) {
   const [reduceMotion, setReduceMotion] = useState(false);
+  const [internalReplay, setInternalReplay] = useState(0);
   const root = useRef(null);
   const measure = useRef(null);
   const strokes = useRef([]);
@@ -208,10 +209,18 @@ export function HandwrittenSignature({
       cancelAnimationFrame(frame);
       document.removeEventListener("visibilitychange", onVisibility);
     };
-  }, [subpaths, scrollRef, replayKey, reduceMotion]);
+  }, [subpaths, scrollRef, replayKey, internalReplay, reduceMotion]);
 
   return (
-    <div ref={root} className={`inline-block ${className}`}>
+    <div
+      ref={root}
+      onClick={(e) => {
+        e.stopPropagation();
+        setInternalReplay((k) => k + 1);
+      }}
+      title="Click to replay signature"
+      className={`inline-block cursor-pointer transition-opacity duration-150 hover:opacity-85 active:scale-[0.98] ${className}`}
+    >
       <svg
         viewBox={viewBox}
         role="img"
