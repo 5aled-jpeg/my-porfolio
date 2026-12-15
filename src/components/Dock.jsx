@@ -183,9 +183,10 @@ export default function Dock() {
     };
 
     // Calculate window destination
+    const isBooking = winAppId === "Calendar";
     const isCompact = winAppId === "Phone" || winAppId === "Contacts";
-    const winW = isCompact ? 720 : Math.min(840, window.innerWidth * 0.65);
-    const winH = isCompact ? 520 : Math.min(580, window.innerHeight * 0.72);
+    const winW = isBooking ? Math.min(736, window.innerWidth - 40) : isCompact ? 720 : Math.min(840, window.innerWidth * 0.65);
+    const winH = isBooking ? Math.min(560, window.innerHeight - 104) : isCompact ? 520 : Math.min(580, window.innerHeight * 0.72);
     let winRect = {
       x: Math.max(20, (window.innerWidth - winW) / 2),
       y: Math.max(40, (window.innerHeight - winH) / 2 - 20),

@@ -126,31 +126,31 @@ export default function CalendarApp({ windowId }) {
     <div
       className={`flex flex-col h-full w-full select-none font-sans overflow-hidden transition-colors ${
         isDarkMode
-          ? "bg-[#09090B] text-[#F5F5F7]"
-          : "bg-[#F4F3EF] text-[#141416]"
+          ? "bg-[#141416] text-[#F5F5F7]"
+          : "bg-white text-[#141416]"
       }`}
     >
-      {/* Minimal macOS Window Top Bar */}
+      {/* Integrated macOS Window Manager Bar right on top of the Booking surface */}
       <header
-        className={`window-drag-handle relative h-10 px-4 flex items-center shrink-0 border-b cursor-grab active:cursor-grabbing ${
+        className={`window-drag-handle relative h-9 px-3.5 flex items-center shrink-0 border-b cursor-grab active:cursor-grabbing ${
           isDarkMode
-            ? "border-white/[0.06] bg-[#111114]"
-            : "border-black/[0.06] bg-[#FAF9F6]"
+            ? "border-white/[0.07] bg-[#141416]"
+            : "border-black/[0.06] bg-white"
         }`}
       >
         <TrafficLights windowId={windowId} />
         <span
           className={`pointer-events-none absolute left-1/2 -translate-x-1/2 text-[12px] font-medium tracking-tight ${
-            isDarkMode ? "text-white/60" : "text-black/60"
+            isDarkMode ? "text-white/55" : "text-black/55"
           }`}
         >
           Booking
         </span>
       </header>
 
-      {/* Main Booking Stage — items-start + my-auto prevents top clipping on overflow */}
+      {/* Edge-to-edge Booking tables (no outer beige wrapper or double card) */}
       <div
-        className="flex-1 overflow-y-auto notes-no-scrollbar px-4 py-4 sm:px-5 sm:py-5 flex items-start justify-center"
+        className="flex-1 overflow-y-auto notes-no-scrollbar flex flex-col"
         style={{ scrollbarWidth: "none" }}
       >
         <BookingCalendar
@@ -162,7 +162,7 @@ export default function CalendarApp({ windowId }) {
           timezoneNote="Times shown in your local time."
           isDarkMode={isDarkMode}
           onConfirm={handleConfirmBooking}
-          className="my-auto"
+          className="w-full max-w-none flex-1 rounded-none border-0 shadow-none bg-transparent p-4 gap-3.5"
         />
       </div>
     </div>

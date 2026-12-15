@@ -28,24 +28,25 @@ export default function AppWindow({ window: win }) {
   const isPhone = win.appId === "Phone";
   const isContacts = win.appId === "Contacts";
   const isReminders = win.appId === "Reminders";
+  const isBooking = win.appId === "Calendar";
   const isCompactPortrait = screenWidth < 640 && screenHeight > screenWidth;
   const isCompactLandscape = screenHeight < 520;
   const isNarrowDesktop = !isCompactPortrait && !isCompactLandscape && screenWidth < 1100;
-  const desktopWidth = isGenie ? Math.min(920, screenWidth * 0.78) : (isMaps || isFaceTime) ? screenWidth * 0.65 : (isMessages || isFinder || isPhone || isContacts || isReminders) ? screenWidth * 0.55 : isLaunchpad ? screenWidth * 0.45 : screenWidth * 0.7;
-  const desktopHeight = isGenie ? Math.min(650, screenHeight * 0.8) : (isMessages || isFinder || isMaps || isFaceTime || isPhone || isContacts || isReminders) ? screenHeight * 0.72 : isLaunchpad ? screenHeight * 0.65 : screenHeight * 0.76;
+  const desktopWidth = isBooking ? Math.min(736, screenWidth - 40) : isGenie ? Math.min(920, screenWidth * 0.78) : (isMaps || isFaceTime) ? screenWidth * 0.65 : (isMessages || isFinder || isPhone || isContacts || isReminders) ? screenWidth * 0.55 : isLaunchpad ? screenWidth * 0.45 : screenWidth * 0.7;
+  const desktopHeight = isBooking ? Math.min(560, screenHeight - 104) : isGenie ? Math.min(650, screenHeight * 0.8) : (isMessages || isFinder || isMaps || isFaceTime || isPhone || isContacts || isReminders) ? screenHeight * 0.72 : isLaunchpad ? screenHeight * 0.65 : screenHeight * 0.76;
   const initialWidth = isCompactPortrait
     ? Math.max(280, screenWidth - 16)
     : isCompactLandscape
-      ? Math.max(320, Math.min(screenWidth - 24, 760))
+      ? Math.max(320, Math.min(screenWidth - 24, 700))
       : isNarrowDesktop
-        ? Math.min(screenWidth - 28, Math.max(desktopWidth, 660))
+        ? Math.min(screenWidth - 28, isBooking ? 720 : Math.max(desktopWidth, 660))
         : desktopWidth;
   const initialHeight = isCompactPortrait
     ? Math.max(300, screenHeight - 92)
     : isCompactLandscape
       ? Math.max(240, screenHeight - 80)
       : isNarrowDesktop
-        ? Math.min(screenHeight - 92, Math.max(desktopHeight, 520))
+        ? Math.min(screenHeight - 92, isBooking ? 560 : Math.max(desktopHeight, 520))
         : desktopHeight;
   const initialX = Math.max(8, Math.round((screenWidth - initialWidth) / 2));
   const initialY = isCompactPortrait || isCompactLandscape
