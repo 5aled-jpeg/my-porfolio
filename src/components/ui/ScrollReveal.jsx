@@ -2,6 +2,7 @@ import React, { Fragment, useCallback, useEffect, useRef, useState } from "react
 import { createPortal } from "react-dom";
 import { AnimatePresence, motion } from "framer-motion";
 import { HandwrittenSignature } from "./HandwrittenSignature";
+import EyeTrackingAvatar from "./EyeTrackingAvatar";
 
 // Short thumbs are hard to grab, so it never shrinks below this.
 const MIN_THUMB = 32;
@@ -41,6 +42,8 @@ export function ScrollReveal({ text, label = "About me", className = "" }) {
   const words = text.split(/\s+/).filter(Boolean);
   const last = Math.max(words.length - 1, 1);
   const [reduceMotion, setReduceMotion] = useState(false);
+  const [signatureClicks, setSignatureClicks] = useState(0);
+  const easterEggUnlocked = signatureClicks >= 3;
 
   const scrollerRef = useRef(null);
   const trackRef = useRef(null);
@@ -159,9 +162,74 @@ export function ScrollReveal({ text, label = "About me", className = "" }) {
           })}
         </p>
 
-        {/* Broad-nib calligraphic signature at the end of the note */}
-        <div className="px-8 sm:px-10 pt-2 pb-[120px]">
-          <HandwrittenSignature name="khaled freeman" scrollRef={scrollerRef} />
+        {/* Broad-nib calligraphic signature + 3-click Khaled Easter egg */}
+        <div className="px-8 sm:px-10 pt-2 pb-[110px] flex flex-wrap items-end justify-between gap-x-4 gap-y-5">
+          <HandwrittenSignature
+            name="khaled freeman"
+            scrollRef={scrollerRef}
+            onSignatureClick={() => {
+              setSignatureClicks((prev) => {
+                const next = prev + 1;
+                if (next === 3 && scrollerRef.current) {
+                  requestAnimationFrame(() => {
+                    scrollerRef.current?.scrollTo({
+                      top: scrollerRef.current.scrollHeight,
+                      behavior: reduceMotion ? "auto" : "smooth",
+                    });
+                  });
+                }
+                return next;
+              });
+            }}
+          />
+
+          <AnimatePresence>
+            {easterEggUnlocked && (
+              <motion.div
+                key="khaled-easter-egg"
+                initial={reduceMotion ? { opacity: 1 } : { opacity: 0, scale: 0.55, y: 14, rotate: -6 }}
+                animate={{ opacity: 1, scale: 1, y: 0, rotate: 0 }}
+                exit={{ opacity: 0, scale: 0.85, y: 8 }}
+                transition={
+                  reduceMotion
+                    ? { duration: 0 }
+                    : { type: "spring", stiffness: 360, damping: 22 }
+                }
+                className="relative flex flex-col items-end shrink-0"
+              >
+                {/* Cloud message bubble */}
+                <motion.div
+                  initial={reduceMotion ? { opacity: 1 } : { opacity: 0, y: 8, scale: 0.85 }}
+                  animate={{ opacity: 1, y: 0, scale: 1 }}
+                  transition={
+                    reduceMotion
+                      ? { duration: 0 }
+                      : { type: "spring", stiffness: 380, damping: 24, delay: 0.1 }
+                  }
+                  className="relative mb-2.5 max-w-[184px] rounded-[18px] bg-white/95 px-3 py-2 text-[11.5px] font-medium leading-[1.3] text-[#141416] shadow-[0_12px_28px_rgba(0,0,0,0.45)] ring-1 ring-white/40"
+                >
+                  <span>ahaa you just discovered an easter egg</span>
+                  {/* Thought-cloud trailing dots pointing down toward Khaled's avatar */}
+                  <span
+                    aria-hidden="true"
+                    className="absolute -bottom-1.5 right-6 w-2.5 h-2.5 rounded-full bg-white/95 shadow-sm"
+                  />
+                  <span
+                    aria-hidden="true"
+                    className="absolute -bottom-3 right-4 w-1.5 h-1.5 rounded-full bg-white/90 shadow-sm"
+                  />
+                </motion.div>
+
+                {/* Live SVG eye-tracking Memoji face */}
+                <EyeTrackingAvatar
+                  src="/icons/khaled-memoji.jpg"
+                  alt="Khaled Easter Egg"
+                  active={easterEggUnlocked}
+                  className="w-14 h-14 sm:w-16 sm:h-16 rounded-full border-2 border-white/30 shadow-[0_10px_28px_rgba(0,0,0,0.55)]"
+                />
+              </motion.div>
+            )}
+          </AnimatePresence>
         </div>
       </div>
 

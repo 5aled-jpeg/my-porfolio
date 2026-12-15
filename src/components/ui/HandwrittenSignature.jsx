@@ -81,6 +81,7 @@ export function HandwrittenSignature({
   viewBox = "12 12 454 106",
   scrollRef,
   replayKey = 0,
+  onSignatureClick,
   className = "",
 }) {
   const [reduceMotion, setReduceMotion] = useState(false);
@@ -217,6 +218,7 @@ export function HandwrittenSignature({
       onClick={(e) => {
         e.stopPropagation();
         setInternalReplay((k) => k + 1);
+        onSignatureClick?.();
       }}
       title="Click to replay signature"
       className={`inline-block cursor-pointer transition-opacity duration-150 hover:opacity-85 active:scale-[0.98] ${className}`}
