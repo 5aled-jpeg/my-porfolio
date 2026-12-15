@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useState, useRef, useCallback, useEffect } from 'react';
+import HandwrittenCallout from './HandwrittenCallout';
 
 // Types for the component
 export interface DockApp {
@@ -13,6 +14,7 @@ export interface MacOSDockProps {
   apps: DockApp[];
   onAppClick: (appId: string) => void;
   openApps?: string[];
+  hasVisibleWindow?: boolean;
   className?: string;
 }
 
@@ -20,6 +22,7 @@ const MacOSDock: React.FC<MacOSDockProps> = ({
   apps, 
   onAppClick, 
   openApps = [],
+  hasVisibleWindow = false,
   className = ''
 }) => {
   const [mouseX, setMouseX] = useState<number | null>(null);
@@ -339,6 +342,15 @@ const MacOSDock: React.FC<MacOSDockProps> = ({
                 zIndex: Math.round(scale * 10)
               }}
             >
+              {/* Handwritten callout pointing to the Booking (Calendar) dock icon */}
+              {app.id === 'calendar' && (
+                <HandwrittenCallout
+                  variant="booking"
+                  hidden={mouseX !== null || hasVisibleWindow}
+                  className="hidden sm:block absolute bottom-[calc(100%+8px)] left-1/2 -translate-x-1/2 z-20"
+                />
+              )}
+
               <img
                 src={app.icon}
                 alt={app.name}

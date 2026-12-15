@@ -5,6 +5,7 @@ import { FiShuffle } from "react-icons/fi";
 import { BsFillPlayFill, BsFillPauseFill, BsFillSkipForwardFill, BsFillSkipBackwardFill } from "react-icons/bs";
 import { GlassSurface } from "../components/ui/glass-surface";
 import EyeTrackingAvatar from "../components/ui/EyeTrackingAvatar";
+import HandwrittenCallout from "../components/ui/HandwrittenCallout";
 
 // macOS Style Signal Bars Icon
 const MacSignalIcon = () => (
@@ -372,7 +373,7 @@ export default function LockScreen({ goNext, isLocked, isActive = true }) {
       </div>
 
       {/* Bottom Avatar & Name */}
-      <div className="absolute bottom-16 left-1/2 -translate-x-1/2 z-20 flex flex-col items-center gap-4 w-[440px]">
+      <div className="absolute bottom-14 left-1/2 -translate-x-1/2 z-20 flex flex-col items-center gap-3.5 w-[440px] max-w-[94vw]">
         {/* Music Widget */}
         {isMusicOpen && currentTrack && (
           <div 
@@ -532,20 +533,20 @@ export default function LockScreen({ goNext, isLocked, isActive = true }) {
             title="Click to enter desktop"
           >
             {/* Avatar with live SVG cursor-tracking eyes */}
-            <div className="relative w-20 h-20">
+            <div className="relative w-28 h-28 sm:w-32 sm:h-32">
               <EyeTrackingAvatar
                 src={profilePhoto}
                 alt="user"
                 bgColor={profileBg || "transparent"}
                 active={isActive}
-                className="w-20 h-20 rounded-full border-2 border-white/30 shadow-lg group-hover:border-white/60 group-hover:scale-105 transition-all"
+                className="w-28 h-28 sm:w-32 sm:h-32 rounded-full border-2 border-white/35 shadow-2xl group-hover:border-white/65 group-hover:scale-105 transition-all"
               />
               {/* Edit hint icon */}
               <button
                 type="button"
                 onClick={openEditModal}
                 title="Edit Profile"
-                className="absolute -bottom-0.5 -right-0.5 w-5 h-5 rounded-full bg-black/50 hover:bg-black/80 backdrop-blur-sm border border-white/30 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity"
+                className="absolute bottom-0.5 right-0.5 w-6 h-6 rounded-full bg-black/55 hover:bg-black/80 backdrop-blur-sm border border-white/30 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity"
               >
                 <svg width="10" height="10" viewBox="0 0 12 12" fill="white">
                   <path d="M8.5 1.5a1.5 1.5 0 0 1 2.12 2.12L9.5 4.74 7.26 2.5 8.5 1.5zM6.5 3.26L1 8.76V11h2.24l5.5-5.5L6.5 3.26z"/>
@@ -567,26 +568,33 @@ export default function LockScreen({ goNext, isLocked, isActive = true }) {
 
         {/* Passwordless Login Button */}
         <div className="flex flex-col items-center gap-2 w-full mt-1">
-          <button
-            type="button"
-            onClick={handleUnlock}
-            className="relative px-5 py-2 rounded-full bg-white/15 hover:bg-white/25 active:scale-95 border border-white/20 text-white text-[13px] font-medium flex items-center gap-2 transition-all shadow-lg cursor-pointer group backdrop-blur-xl"
-            style={{
-              fontFamily: "-apple-system, BlinkMacSystemFont, 'SF Pro Display', 'Segoe UI', sans-serif",
-            }}
-          >
-            <GlassSurface
-              tint={0.02}
-              radius={999}
-              blur={20}
-              chroma={0.1}
-              className="absolute inset-0 -z-10"
+          <div className="relative inline-flex items-center justify-center">
+            <HandwrittenCallout
+              variant="login"
+              hidden={isUnlocking}
+              className="hidden min-[520px]:block absolute right-[calc(100%-4px)] -top-[52px]"
             />
-            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" className="text-white/90 group-hover:translate-x-0.5 transition-transform">
-              <path d="M5 12h14M12 5l7 7-7 7" />
-            </svg>
-            <span>Click or Press Return to Enter</span>
-          </button>
+            <button
+              type="button"
+              onClick={handleUnlock}
+              className="relative px-5 py-2 rounded-full bg-white/15 hover:bg-white/25 active:scale-95 border border-white/20 text-white text-[13px] font-medium flex items-center gap-2 transition-all shadow-lg cursor-pointer group backdrop-blur-xl"
+              style={{
+                fontFamily: "-apple-system, BlinkMacSystemFont, 'SF Pro Display', 'Segoe UI', sans-serif",
+              }}
+            >
+              <GlassSurface
+                tint={0.02}
+                radius={999}
+                blur={20}
+                chroma={0.1}
+                className="absolute inset-0 -z-10"
+              />
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" className="text-white/90 group-hover:translate-x-0.5 transition-transform">
+                <path d="M5 12h14M12 5l7 7-7 7" />
+              </svg>
+              <span>Click or Press Return to Enter</span>
+            </button>
+          </div>
 
           <span
             className="text-[12px] text-white/70 mt-1"

@@ -2,6 +2,7 @@ import React, { useState, useRef, useEffect, useCallback } from "react";
 import { createPortal } from "react-dom";
 import { motion, AnimatePresence } from "framer-motion";
 import FrostedFolderLookbook, { PROJECT_SHEETS } from "./FrostedFolderLookbook";
+import HandwrittenCallout from "../ui/HandwrittenCallout";
 
 export default function GlassProjectsFolderWidget() {
   const [overlayMounted, setOverlayMounted] = useState(false);
@@ -114,6 +115,13 @@ export default function GlassProjectsFolderWidget() {
           background="transparent"
           height="100%"
           onShellClick={handleWidgetAction}
+        />
+
+        {/* Handwritten callout arrow pointing to the Projects lookbook widget */}
+        <HandwrittenCallout
+          variant="projects"
+          hidden={overlayMounted}
+          className="hidden min-[700px]:block absolute right-[calc(100%-24px)] top-[46%] -translate-y-1/2 z-10"
         />
       </div>
 

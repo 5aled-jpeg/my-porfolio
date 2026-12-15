@@ -17,6 +17,7 @@ import GlassDayWidget from "../components/widgets/GlassDayWidget";
 import GlassMusicPlayerWidget from "../components/widgets/GlassMusicPlayerWidget";
 import GlassGitHubContributionsWidget from "../components/widgets/GlassGitHubContributionsWidget";
 import GlassProjectsFolderWidget from "../components/widgets/GlassProjectsFolderWidget";
+import HandwrittenCallout from "../components/ui/HandwrittenCallout";
 import { FiX } from "react-icons/fi";
 
 export default function Desktop({ setStage, isLocked = false }) {
@@ -36,16 +37,30 @@ export default function Desktop({ setStage, isLocked = false }) {
       const defaultFolders = [
         {
           id: "folder_untitled_default",
-          name: "untitled folder",
+          name: "Social Media",
           x: 40,
           y: 70,
         }
       ];
       localStorage.setItem("os_desktop_folders", JSON.stringify(defaultFolders));
       localStorage.setItem("os_has_default_folder_v1", "true");
+      localStorage.setItem("os_has_default_folder_v2", "true");
       return defaultFolders;
     }
-    return JSON.parse(saved);
+    const parsed = JSON.parse(saved);
+    if (!localStorage.getItem("os_has_default_folder_v2")) {
+      const migrated = parsed.map((f) =>
+        f.id === "folder_untitled_default" ||
+        f.name?.toLowerCase() === "untitled folder" ||
+        f.name?.toLowerCase() === "social media"
+          ? { ...f, name: "Social Media" }
+          : f
+      );
+      localStorage.setItem("os_desktop_folders", JSON.stringify(migrated));
+      localStorage.setItem("os_has_default_folder_v2", "true");
+      return migrated;
+    }
+    return parsed;
   });
   const [desktopFiles, setDesktopFiles] = useState(() => {
     return JSON.parse(localStorage.getItem("os_desktop_files") || "[]");
@@ -711,7 +726,13 @@ export default function Desktop({ setStage, isLocked = false }) {
         <>
           <div className="absolute left-0 right-0 top-0 z-40">
             <TopBar
-              appTitle={windows.length ? windows[windows.length - 1].appId : ""}
+              appTitle={
+                windows.length
+                  ? windows[windows.length - 1].appId === "Calendar"
+                    ? "Booking"
+                    : windows[windows.length - 1].appId
+                  : ""
+              }
               setStage={setStage}
             />
           </div>
@@ -796,7 +817,7 @@ export default function Desktop({ setStage, isLocked = false }) {
                   style={{ transformOrigin: "top left" }}
                   transition={{ delay: index * 0.05 }}
                   className={`
-                    absolute top-0 left-0 pointer-events-auto flex flex-col items-center justify-center w-20 p-2 rounded-lg cursor-grab active:cursor-grabbing
+                    absolute top-0 left-0 pointer-events-auto flex flex-col items-center justify-center w-24 p-2 rounded-lg cursor-grab active:cursor-grabbing
                     ${selectedItem === item.id ? "bg-blue-500/40" : "hover:bg-white/10"}
                     ${isCut ? "opacity-45" : ""}
                     transition-colors
@@ -853,9 +874,18 @@ export default function Desktop({ setStage, isLocked = false }) {
                       onClick={(e) => e.stopPropagation()}
                     />
                   ) : (
-                    <span className="text-xs text-white text-center mt-1 drop-shadow-md line-clamp-2 break-all">
+                    <span className="text-xs text-white text-center mt-1 drop-shadow-md line-clamp-2 break-words leading-tight">
                       {item.name}
                     </span>
+                  )}
+
+                  {/* Handwritten callout arrow pointing to the Social Media desktop folder */}
+                  {(item.id === "folder_untitled_default" ||
+                    item.name?.toLowerCase() === "social media") && (
+                    <HandwrittenCallout
+                      variant="socials"
+                      className="hidden min-[700px]:block absolute left-[calc(100%-10px)] top-[32px] z-10"
+                    />
                   )}
                 </motion.div>
                 );

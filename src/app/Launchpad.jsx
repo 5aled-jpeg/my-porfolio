@@ -147,7 +147,7 @@ export default function Launchpad({ windowId }) {
     },
     {
       appId: "Calendar",
-      label: "Calendar",
+      label: "Booking",
       icon: "https://s3-new.macosicons.com/macosicons/parse/Calender_25y2FI4DUz_lowResPng-d649f6c721.png",
       comp: <CalendarApp />,
     },

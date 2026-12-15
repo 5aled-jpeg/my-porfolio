@@ -129,7 +129,7 @@ export default function Dock() {
     },
     { 
       id: 'calendar', 
-      name: 'Calendar', 
+      name: 'Booking', 
       windowAppId: 'Calendar',
       icon: 'https://cdn.21st.dev/assets/mirror/e1/e1e93987488d4a904f4b7273213d36319c73d81ca9680b440c144f69af5a7f9a.png' 
     },
@@ -261,6 +261,7 @@ export default function Dock() {
           apps={dockApps}
           onAppClick={handleAppClick}
           openApps={openApps}
+          hasVisibleWindow={windows.some((w) => !w.minimized)}
         />
       </div>
     </>

@@ -44,7 +44,7 @@ const BOOT_APPS = [
   { id: "contacts", name: "Contacts", comp: <Contacts />, width: 720, height: 520, hasTitleBar: false },
   { id: "photos", name: "Photos", comp: <MacGallery />, width: 840, height: 580, hasTitleBar: false },
   { id: "music", name: "Music", comp: <Spotify />, width: 840, height: 580, hasTitleBar: false },
-  { id: "calendar", name: "Calendar", comp: <CalendarApp />, width: 840, height: 580, hasTitleBar: false },
+  { id: "calendar", name: "Booking", comp: <CalendarApp />, width: 840, height: 580, hasTitleBar: false },
   { id: "terminal", name: "Terminal", comp: <Terminal />, width: 700, height: 460, hasTitleBar: true },
   { id: "settings", name: "Settings", comp: <Settings />, width: 780, height: 520, hasTitleBar: true },
   { id: "trash", name: "Trash", comp: <Trash />, width: 840, height: 580, hasTitleBar: false },
