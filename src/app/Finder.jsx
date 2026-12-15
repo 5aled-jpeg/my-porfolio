@@ -221,12 +221,19 @@ export default function Finder({ initialPath = "/desktop", windowId, maximized, 
   };
 
   const triggerSocialLink = (file) => {
+    if (file.copyValue) {
+      navigator.clipboard?.writeText(file.copyValue).catch(() => {});
+    }
     if (file.url) {
       openExternalUrl(file.url);
-      showToast(`Opening ${file.name} (${file.handle || file.url})`, "success");
+      showToast(
+        file.copyValue
+          ? `Opening ${file.name} & copied ${file.copyValue}`
+          : `Opening ${file.name} (${file.handle || file.url})`,
+        "success"
+      );
     } else if (file.copyValue) {
-      navigator.clipboard?.writeText(file.copyValue).catch(() => {});
-      showToast(`Copied Discord username: ${file.copyValue}`, "success");
+      showToast(`Copied ${file.name} username: ${file.copyValue}`, "success");
     }
   };
 

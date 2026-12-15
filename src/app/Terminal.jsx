@@ -59,7 +59,8 @@ export default function Terminal() {
         });
       } else if (cmd === "contact") {
         newHistory.push({
-          text: `Telegram  : https://t.me/Mr_FantastiK1
+          text: `Gmail     : 5aled.starsvg@gmail.com
+Telegram  : https://t.me/Mr_FantastiK1
 Instagram : https://www.instagram.com/5aled_jpeg/
 X         : https://x.com/khalido158
 Discord   : sudo_5u`,

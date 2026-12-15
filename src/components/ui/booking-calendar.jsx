@@ -1,13 +1,15 @@
 import React, { useEffect, useId, useMemo, useRef, useState } from "react";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import {
+  ArrowLeft,
+  ArrowRight,
   CalendarDays,
   Check,
   ChevronLeft,
   ChevronRight,
   Clock,
-  Download,
-  ExternalLink,
+  Loader2,
+  Video,
 } from "lucide-react";
 import { WheelPicker } from "./wheel-picker";
 
@@ -64,101 +66,12 @@ export function to24Hour(t) {
   return { hours: h, minutes: t.minute };
 }
 
-export const DEFAULT_GOOGLE_CALENDAR_EMAIL = "5aled.starsvg@gmail.com";
-
-// Build a standard pre-filled Google Calendar TEMPLATE link with Khaled invited as guest
-export function buildGoogleCalendarUrl({
-  title,
-  dateKeyStr,
-  timeObj,
-  durationMinutes = 30,
-  details = "",
-  guestEmail = DEFAULT_GOOGLE_CALENDAR_EMAIL,
-}) {
-  const { year, month, day } = parseKey(dateKeyStr);
-  const { hours, minutes } = to24Hour(timeObj);
-  const start = new Date(year, month, day, hours, minutes, 0);
-  const end = new Date(start.getTime() + durationMinutes * 60000);
-
-  const fmtUtc = (d) =>
-    `${d.getUTCFullYear()}${pad(d.getUTCMonth() + 1)}${pad(d.getUTCDate())}T${pad(
-      d.getUTCHours()
-    )}${pad(d.getUTCMinutes())}00Z`;
-
-  const tz =
-    typeof Intl !== "undefined"
-      ? Intl.DateTimeFormat().resolvedOptions().timeZone
-      : undefined;
-
-  const params = new URLSearchParams({
-    action: "TEMPLATE",
-    text: title,
-    dates: `${fmtUtc(start)}/${fmtUtc(end)}`,
-    details:
-      details ||
-      `Booked via Khaled's macOS Portfolio.\nHost: ${guestEmail || DEFAULT_GOOGLE_CALENDAR_EMAIL}`,
-  });
-  if (tz) {
-    params.set("ctz", tz);
-  }
-  if (guestEmail) {
-    params.set("add", guestEmail);
-  }
-  return `https://calendar.google.com/calendar/render?${params.toString()}`;
-}
-
-export function downloadBookingIcs({
-  title,
-  dateKeyStr,
-  timeObj,
-  durationMinutes = 30,
-  guestEmail = DEFAULT_GOOGLE_CALENDAR_EMAIL,
-}) {
-  const { year, month, day } = parseKey(dateKeyStr);
-  const { hours, minutes } = to24Hour(timeObj);
-  const start = new Date(year, month, day, hours, minutes, 0);
-  const end = new Date(start.getTime() + durationMinutes * 60000);
-
-  const fmtUtc = (d) =>
-    `${d.getUTCFullYear()}${pad(d.getUTCMonth() + 1)}${pad(d.getUTCDate())}T${pad(
-      d.getUTCHours()
-    )}${pad(d.getUTCMinutes())}00Z`;
-
-  const uid = `booking-${Date.now()}@khaled-portfolio`;
-  const lines = [
-    "BEGIN:VCALENDAR",
-    "VERSION:2.0",
-    "PRODID:-//Khaled Portfolio//Booking//EN",
-    "METHOD:REQUEST",
-    "BEGIN:VEVENT",
-    `UID:${uid}`,
-    `DTSTAMP:${fmtUtc(new Date())}`,
-    `DTSTART:${fmtUtc(start)}`,
-    `DTEND:${fmtUtc(end)}`,
-    `SUMMARY:${title}`,
-    `DESCRIPTION:Booked via Khaled's macOS Portfolio (Host: ${guestEmail})`,
-    ...(guestEmail ? [`ATTENDEE;CN=Khaled;RSVP=TRUE:mailto:${guestEmail}`] : []),
-    "END:VEVENT",
-    "END:VCALENDAR",
-  ];
-
-  const blob = new Blob([lines.join("\r\n")], {
-    type: "text/calendar;charset=utf-8",
-  });
-  const url = URL.createObjectURL(blob);
-  const link = document.createElement("a");
-  link.href = url;
-  link.download = `khaled-booking-${dateKeyStr}.ics`;
-  document.body.appendChild(link);
-  link.click();
-  link.remove();
-  setTimeout(() => URL.revokeObjectURL(url), 1000);
-}
+export const DEFAULT_HOST_EMAIL = "5aled.starsvg@gmail.com";
 
 export function BookingCalendar({
-  title = "Book a strategy call",
+  title = "Book a Google Meet call",
   description = "Pick a day and spin the wheel to set a time that works for you.",
-  service = "Strategy call",
+  service = "Google Meet",
   duration = 30,
   defaultMonth,
   defaultYear,
@@ -169,7 +82,7 @@ export function BookingCalendar({
   availableWeekdays = DEFAULT_WEEKDAYS,
   timezoneNote = "Times shown in your local time.",
   locale = "en-US",
-  googleCalendarEmail = DEFAULT_GOOGLE_CALENDAR_EMAIL,
+  hostEmail = DEFAULT_HOST_EMAIL,
   isDarkMode = true,
   onDateChange,
   onTimeChange,
@@ -236,7 +149,12 @@ export function BookingCalendar({
     dateKey(initialDateParts.year, initialDateParts.month, initialDateParts.day)
   );
   const [direction, setDirection] = useState(1);
-  const [confirmed, setConfirmed] = useState(false);
+  const [step, setStep] = useState("selecting"); // "selecting" | "details" | "confirmed"
+  const [guestName, setGuestName] = useState("");
+  const [guestEmail, setGuestEmail] = useState("");
+  const [guestNote, setGuestNote] = useState("");
+  const [submitting, setSubmitting] = useState(false);
+  const [submitError, setSubmitError] = useState("");
   const [announcement, setAnnouncement] = useState("");
 
   const dayRefs = useRef({});
@@ -362,23 +280,78 @@ export function BookingCalendar({
     }
   };
 
-  const confirm = () => {
+  const goToDetails = () => {
     if (!selectedDate || !selectedTime) return;
-    const inviteUrl = buildGoogleCalendarUrl({
-      title: `${service} with Khaled`,
-      dateKeyStr: selectedDate,
-      timeObj: selectedTime,
-      durationMinutes: duration,
-      guestEmail: googleCalendarEmail,
-    });
-    setConfirmed(true);
-    onConfirm?.(selectedDate, selectedTime);
-    setAnnouncement(
-      `Booking confirmed for ${formattedDate(selectedDate)} at ${formatTimeObj(
-        selectedTime
-      )}.`
-    );
-    window.open(inviteUrl, "_blank", "noopener,noreferrer");
+    setSubmitError("");
+    setStep("details");
+  };
+
+  const handleSubmitBooking = async (event) => {
+    event.preventDefault();
+    if (!selectedDate || !selectedTime) return;
+    const cleanName = guestName.trim();
+    const cleanEmail = guestEmail.trim();
+    const cleanNote = guestNote.trim();
+
+    if (!cleanName || !cleanEmail) {
+      setSubmitError("Please enter your name and email so Khaled can send your Google Meet link.");
+      return;
+    }
+
+    setSubmitting(true);
+    setSubmitError("");
+
+    const dateReadable = formattedDate(selectedDate);
+    const timeReadable = formatTimeObj(selectedTime);
+    const tz =
+      typeof Intl !== "undefined"
+        ? Intl.DateTimeFormat().resolvedOptions().timeZone
+        : "Local time";
+
+    try {
+      const response = await fetch(
+        `https://formsubmit.co/ajax/${encodeURIComponent(hostEmail)}`,
+        {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            Accept: "application/json",
+          },
+          body: JSON.stringify({
+            _subject: `New Google Meet Call Request: ${cleanName} (${dateReadable} · ${timeReadable})`,
+            _replyto: cleanEmail,
+            _template: "table",
+            _captcha: "false",
+            Name: cleanName,
+            Email: cleanEmail,
+            Platform: `${service} (${duration} min)`,
+            Date: dateReadable,
+            Time: `${timeReadable} (${tz})`,
+            Topic: cleanNote || "Not specified",
+          }),
+        }
+      );
+
+      if (!response.ok) {
+        throw new Error("Could not send request");
+      }
+
+      setStep("confirmed");
+      onConfirm?.(selectedDate, selectedTime, {
+        name: cleanName,
+        email: cleanEmail,
+        note: cleanNote,
+      });
+      setAnnouncement(
+        `Google Meet call requested for ${dateReadable} at ${timeReadable}.`
+      );
+    } catch {
+      setSubmitError(
+        "Network issue sending request — please try again in a moment."
+      );
+    } finally {
+      setSubmitting(false);
+    }
   };
 
   const lead = new Date(view.year, view.month, 1).getDay();
@@ -391,20 +364,11 @@ export function BookingCalendar({
   while (cells.length % 7 !== 0) cells.push(null);
 
   const timeString = formatTimeObj(selectedTime);
-  const googleCalHref = selectedDate
-    ? buildGoogleCalendarUrl({
-        title: `${service} with Khaled`,
-        dateKeyStr: selectedDate,
-        timeObj: selectedTime,
-        durationMinutes: duration,
-        guestEmail: googleCalendarEmail,
-      })
-    : "#";
 
   return (
     <div
       data-slot="booking-calendar"
-      data-state={confirmed ? "confirmed" : "selecting"}
+      data-state={step}
       className={cn(
         "flex w-full max-w-[740px] flex-col gap-4 rounded-2xl border p-4 shadow-xl sm:p-5 transition-colors",
         isDarkMode
@@ -445,20 +409,21 @@ export function BookingCalendar({
           </span>
           <span
             className={cn(
-              "rounded-full border px-2.5 py-1 text-[11.5px] font-medium",
+              "inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-[11.5px] font-medium",
               isDarkMode
                 ? "border-white/12 bg-white/[0.09] text-white"
                 : "border-black/10 bg-black/[0.06] text-black"
             )}
           >
+            <Video className="size-3.5" aria-hidden="true" />
             {service}
           </span>
         </div>
       </div>
 
-      {/* Main Content: Calendar + 3D Wheel Picker OR Confirmation */}
+      {/* Main Content: Select Date/Time -> Visitor Details -> Confirmed */}
       <AnimatePresence mode="wait" initial={false}>
-        {confirmed && selectedDate ? (
+        {step === "confirmed" && selectedDate ? (
           <motion.div
             key="confirmed"
             initial={reduce ? false : { opacity: 0, scale: 0.97 }}
@@ -470,7 +435,7 @@ export function BookingCalendar({
                 : { type: "spring", stiffness: 300, damping: 24 }
             }
             className={cn(
-              "flex flex-col items-center gap-4 rounded-xl border px-4 py-7 text-center",
+              "flex flex-col items-center gap-4 rounded-xl border px-4 py-6 text-center",
               isDarkMode
                 ? "border-white/[0.08] bg-[#0D0D10]"
                 : "border-black/[0.08] bg-[#F7F6F2]"
@@ -486,7 +451,7 @@ export function BookingCalendar({
                   : { type: "spring", stiffness: 360, damping: 16, delay: 0.08 }
               }
               className={cn(
-                "flex size-13 items-center justify-center rounded-full border",
+                "flex size-12 items-center justify-center rounded-full border",
                 isDarkMode
                   ? "border-white/15 bg-white/10 text-white"
                   : "border-black/10 bg-black text-white"
@@ -495,16 +460,20 @@ export function BookingCalendar({
               <Check className="size-6" aria-hidden="true" />
             </motion.span>
             <div className="flex flex-col gap-1">
-              <h4 className="text-lg font-semibold tracking-[-0.02em]">
-                Booking confirmed
+              <h4 className="text-[17px] font-semibold tracking-[-0.02em]">
+                Call request sent
               </h4>
               <p
                 className={cn(
-                  "text-[13px]",
+                  "text-[13px] max-w-sm",
                   isDarkMode ? "text-white/55" : "text-black/55"
                 )}
               >
-                Click Save in Google Calendar to send the invite to {googleCalendarEmail}.
+                Khaled will send your Google Meet invite to{" "}
+                <span className={isDarkMode ? "text-white/90 font-medium" : "text-black/85 font-medium"}>
+                  {guestEmail}
+                </span>{" "}
+                shortly.
               </p>
             </div>
             <dl
@@ -517,9 +486,9 @@ export function BookingCalendar({
             >
               <div className="flex items-center justify-between gap-3">
                 <dt className={isDarkMode ? "text-white/50" : "text-black/50"}>
-                  Host
+                  Platform
                 </dt>
-                <dd className="font-medium truncate">{googleCalendarEmail}</dd>
+                <dd className="font-medium">{service}</dd>
               </div>
               <div className="flex items-center justify-between gap-3">
                 <dt className={isDarkMode ? "text-white/50" : "text-black/50"}>
@@ -535,61 +504,178 @@ export function BookingCalendar({
                   {timeString} · {duration} min
                 </dd>
               </div>
+              <div className="flex items-center justify-between gap-3">
+                <dt className={isDarkMode ? "text-white/50" : "text-black/50"}>
+                  Guest
+                </dt>
+                <dd className="font-medium truncate">{guestName}</dd>
+              </div>
             </dl>
-            <div className="flex flex-wrap items-center justify-center gap-2 pt-1">
-              <a
-                href={googleCalHref}
-                target="_blank"
-                rel="noopener noreferrer"
-                style={{ color: isDarkMode ? "#111113" : "#ffffff" }}
+            <button
+              type="button"
+              onClick={() => {
+                setStep("selecting");
+                setGuestName("");
+                setGuestEmail("");
+                setGuestNote("");
+                setSubmitError("");
+                setAnnouncement("Ready for another booking.");
+              }}
+              className={cn(
+                "rounded-lg border px-4 py-2 text-[13px] font-medium transition-colors cursor-pointer",
+                isDarkMode
+                  ? "border-white/12 bg-white/[0.04] text-white/85 hover:bg-white/[0.08]"
+                  : "border-black/12 bg-white text-black/80 hover:bg-black/[0.04]"
+              )}
+            >
+              Book another time
+            </button>
+          </motion.div>
+        ) : step === "details" && selectedDate ? (
+          <motion.form
+            key="details"
+            onSubmit={handleSubmitBooking}
+            initial={reduce ? false : { opacity: 0, x: 16 }}
+            animate={{ opacity: 1, x: 0 }}
+            exit={reduce ? undefined : { opacity: 0, x: -16 }}
+            transition={{ duration: reduce ? 0 : 0.22, ease: EASE }}
+            className="flex flex-1 flex-col justify-between gap-4"
+          >
+            <div className="flex flex-col gap-3.5">
+              {/* Selected slot summary bar */}
+              <div
                 className={cn(
-                  "inline-flex items-center gap-1.5 rounded-lg px-4 py-2 text-[13px] font-medium no-underline transition-colors",
+                  "flex flex-wrap items-center justify-between gap-2 rounded-xl border px-3.5 py-2.5 text-[12.5px]",
                   isDarkMode
-                    ? "bg-white hover:bg-white/90"
-                    : "bg-[#141416] hover:bg-[#141416]/90"
+                    ? "border-white/[0.08] bg-[#0E0E11]"
+                    : "border-black/[0.08] bg-[#F7F6F2]"
                 )}
               >
-                Open Google Calendar
-                <ExternalLink className="size-3.5" aria-hidden="true" />
-              </a>
+                <div className="flex items-center gap-2 font-medium tabular-nums">
+                  <CalendarDays className="size-4 opacity-60 shrink-0" />
+                  <span>
+                    {formattedDate(selectedDate)} · {timeString}
+                  </span>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => setStep("selecting")}
+                  className={cn(
+                    "inline-flex items-center gap-1 text-[12px] font-medium transition-colors cursor-pointer",
+                    isDarkMode
+                      ? "text-white/60 hover:text-white"
+                      : "text-black/60 hover:text-black"
+                  )}
+                >
+                  <ArrowLeft className="size-3.5" />
+                  Change time
+                </button>
+              </div>
+
+              {/* Visitor inputs */}
+              <div className="grid gap-3 sm:grid-cols-2">
+                <label className="flex flex-col gap-1.5 text-[12px] font-medium">
+                  <span className={isDarkMode ? "text-white/75" : "text-black/75"}>
+                    Your name *
+                  </span>
+                  <input
+                    type="text"
+                    required
+                    value={guestName}
+                    onChange={(e) => setGuestName(e.target.value)}
+                    placeholder="Alex Carter"
+                    className={cn(
+                      "rounded-lg border px-3 py-2 text-[13px] outline-none transition-colors select-text",
+                      isDarkMode
+                        ? "border-white/12 bg-[#0E0E11] text-white placeholder:text-white/30 focus:border-white/40"
+                        : "border-black/12 bg-white text-[#141416] placeholder:text-black/35 focus:border-black/40"
+                    )}
+                  />
+                </label>
+
+                <label className="flex flex-col gap-1.5 text-[12px] font-medium">
+                  <span className={isDarkMode ? "text-white/75" : "text-black/75"}>
+                    Your email (for Google Meet invite) *
+                  </span>
+                  <input
+                    type="email"
+                    required
+                    value={guestEmail}
+                    onChange={(e) => setGuestEmail(e.target.value)}
+                    placeholder="alex@company.com"
+                    className={cn(
+                      "rounded-lg border px-3 py-2 text-[13px] outline-none transition-colors select-text",
+                      isDarkMode
+                        ? "border-white/12 bg-[#0E0E11] text-white placeholder:text-white/30 focus:border-white/40"
+                        : "border-black/12 bg-white text-[#141416] placeholder:text-black/35 focus:border-black/40"
+                    )}
+                  />
+                </label>
+              </div>
+
+              <label className="flex flex-col gap-1.5 text-[12px] font-medium">
+                <span className={isDarkMode ? "text-white/75" : "text-black/75"}>
+                  What would you like to talk about? (optional)
+                </span>
+                <textarea
+                  rows={3}
+                  value={guestNote}
+                  onChange={(e) => setGuestNote(e.target.value)}
+                  placeholder="Project inquiry, website redesign, collaboration..."
+                  className={cn(
+                    "resize-none rounded-lg border px-3 py-2 text-[13px] outline-none transition-colors select-text",
+                    isDarkMode
+                      ? "border-white/12 bg-[#0E0E11] text-white placeholder:text-white/30 focus:border-white/40"
+                      : "border-black/12 bg-white text-[#141416] placeholder:text-black/35 focus:border-black/40"
+                  )}
+                />
+              </label>
+
+              {submitError ? (
+                <p className="text-[12px] font-medium text-[#F26A5B]">
+                  {submitError}
+                </p>
+              ) : null}
+            </div>
+
+            <div
+              className={cn(
+                "flex items-center justify-between gap-3 border-t pt-3.5",
+                isDarkMode ? "border-white/[0.08]" : "border-black/[0.08]"
+              )}
+            >
+              <span
+                className={cn(
+                  "text-[12px]",
+                  isDarkMode ? "text-white/45" : "text-black/45"
+                )}
+              >
+                You&apos;ll receive a Google Meet link by email.
+              </span>
               <button
-                type="button"
-                onClick={() =>
-                  downloadBookingIcs({
-                    title: `${service} with Khaled`,
-                    dateKeyStr: selectedDate,
-                    timeObj: selectedTime,
-                    durationMinutes: duration,
-                    guestEmail: googleCalendarEmail,
-                  })
-                }
+                type="submit"
+                disabled={submitting}
                 className={cn(
-                  "inline-flex items-center gap-1.5 rounded-lg border px-3.5 py-2 text-[13px] font-medium transition-colors cursor-pointer",
+                  "inline-flex items-center gap-2 rounded-lg px-4 py-2 text-[13px] font-medium shadow-sm transition-colors cursor-pointer disabled:pointer-events-none disabled:opacity-50",
                   isDarkMode
-                    ? "border-white/12 bg-white/[0.04] text-white/85 hover:bg-white/[0.08]"
-                    : "border-black/12 bg-white text-black/80 hover:bg-black/[0.04]"
+                    ? "bg-[#F5F5F7] text-[#111113] hover:bg-white"
+                    : "bg-[#141416] text-white hover:bg-black"
                 )}
               >
-                <Download className="size-3.5" aria-hidden="true" />
-                .ics
-              </button>
-              <button
-                type="button"
-                onClick={() => {
-                  setConfirmed(false);
-                  setAnnouncement("Ready for another booking.");
-                }}
-                className={cn(
-                  "rounded-lg border px-3.5 py-2 text-[13px] font-medium transition-colors cursor-pointer",
-                  isDarkMode
-                    ? "border-white/12 bg-white/[0.04] text-white/85 hover:bg-white/[0.08]"
-                    : "border-black/12 bg-white text-black/80 hover:bg-black/[0.04]"
+                {submitting ? (
+                  <>
+                    <Loader2 className="size-4 animate-spin" aria-hidden="true" />
+                    Sending...
+                  </>
+                ) : (
+                  <>
+                    Book Google Meet call
+                    <Check className="size-4" aria-hidden="true" />
+                  </>
                 )}
-              >
-                Book another
               </button>
             </div>
-          </motion.div>
+          </motion.form>
         ) : (
           <motion.div
             key="selecting"
@@ -858,8 +944,8 @@ export function BookingCalendar({
         )}
       </AnimatePresence>
 
-      {/* Footer Summary & Confirm Button */}
-      {!confirmed ? (
+      {/* Footer Summary & Continue Button (Step 1 only) */}
+      {step === "selecting" ? (
         <div
           className={cn(
             "flex flex-wrap items-center justify-between gap-3 border-t pt-4",
@@ -882,7 +968,7 @@ export function BookingCalendar({
           </div>
           <button
             type="button"
-            onClick={confirm}
+            onClick={goToDetails}
             disabled={!selectedDate}
             className={cn(
               "inline-flex items-center gap-2 rounded-lg px-4 py-2 text-[13px] font-medium shadow-sm transition-colors cursor-pointer disabled:pointer-events-none disabled:opacity-40",
@@ -891,8 +977,8 @@ export function BookingCalendar({
                 : "bg-[#141416] text-white hover:bg-black"
             )}
           >
-            Confirm booking
-            <Check className="size-4" aria-hidden="true" />
+            Continue
+            <ArrowRight className="size-4" aria-hidden="true" />
           </button>
         </div>
       ) : null}
