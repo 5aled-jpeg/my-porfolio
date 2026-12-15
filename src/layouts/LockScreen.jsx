@@ -4,6 +4,7 @@ import { songs } from "../constants/songs";
 import { FiShuffle } from "react-icons/fi";
 import { BsFillPlayFill, BsFillPauseFill, BsFillSkipForwardFill, BsFillSkipBackwardFill } from "react-icons/bs";
 import { GlassSurface } from "../components/ui/glass-surface";
+import EyeTrackingAvatar from "../components/ui/EyeTrackingAvatar";
 
 // macOS Style Signal Bars Icon
 const MacSignalIcon = () => (
@@ -530,14 +531,15 @@ export default function LockScreen({ goNext, isLocked, isActive = true }) {
             onClick={handleUnlock}
             title="Click to enter desktop"
           >
-            {/* Avatar */}
-            <div className="relative w-16 h-16">
-              <div 
-                className="w-16 h-16 rounded-full overflow-hidden border-2 border-white/30 shadow-lg group-hover:border-white/60 group-hover:scale-105 transition-all flex items-center justify-center"
-                style={{ backgroundColor: profileBg || 'transparent' }}
-              >
-                <img src={profilePhoto} alt="user" className="w-full h-full object-cover" />
-              </div>
+            {/* Avatar with live SVG cursor-tracking eyes */}
+            <div className="relative w-20 h-20">
+              <EyeTrackingAvatar
+                src={profilePhoto}
+                alt="user"
+                bgColor={profileBg || "transparent"}
+                active={isActive}
+                className="w-20 h-20 rounded-full border-2 border-white/30 shadow-lg group-hover:border-white/60 group-hover:scale-105 transition-all"
+              />
               {/* Edit hint icon */}
               <button
                 type="button"
