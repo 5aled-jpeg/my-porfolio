@@ -1,6 +1,7 @@
 import React, { Fragment, useCallback, useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { AnimatePresence, motion } from "framer-motion";
+import { HandwrittenSignature } from "./HandwrittenSignature";
 
 // Short thumbs are hard to grab, so it never shrinks below this.
 const MIN_THUMB = 32;
@@ -136,7 +137,7 @@ export function ScrollReveal({ text, label = "About me", className = "" }) {
         className="scroll-reveal h-full overflow-y-auto overscroll-contain rounded-3xl outline-none [mask-image:linear-gradient(to_bottom,transparent,black_44px,black_calc(100%-44px),transparent)] [-webkit-mask-image:linear-gradient(to_bottom,transparent,black_44px,black_calc(100%-44px),transparent)] [scrollbar-width:none] notes-no-scrollbar"
       >
         {/* Padding puts the live reveal edge ~38% down from top from first line to last */}
-        <p className="px-8 sm:px-10 pt-[136px] pb-[236px] text-[22px] sm:text-[25px] leading-[1.38] font-medium tracking-[-0.02em] text-pretty text-white/95">
+        <p className="px-8 sm:px-10 pt-[136px] pb-10 text-[22px] sm:text-[25px] leading-[1.38] font-medium tracking-[-0.02em] text-pretty text-white/95">
           {words.map((word, i) => {
             const start = (i / last) * (1 - WINDOW);
             return (
@@ -157,6 +158,11 @@ export function ScrollReveal({ text, label = "About me", className = "" }) {
             );
           })}
         </p>
+
+        {/* Broad-nib calligraphic signature at the end of the note */}
+        <div className="px-8 sm:px-10 pt-2 pb-[120px]">
+          <HandwrittenSignature name="khaled freeman" scrollRef={scrollerRef} />
+        </div>
       </div>
 
       {/* Custom draggable scrollbar rail outside the edge mask */}
